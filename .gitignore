@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+src/**/bin/
+src/**/obj/
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.tlog
+*.log
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+
+# Distributions and local caches
+dist/
+*.zip
+tools/_index.json
+tools/_pg-test.bin
+*.cache
+
+# Secrets / local state
+ai-config.txt
+repo-url.txt
+ui-scale.txt
+language.txt
+*.key
+*.pem
+.env

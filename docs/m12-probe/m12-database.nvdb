@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-16"?>
+<nova-database version="1" name="未命名数据库">
+  <table name="表1">
+    <column>ID</column>
+    <column>名称</column>
+    <column>数量</column>
+    <column>备注</column>
+    <row>
+      <cell />
+      <cell />
+      <cell />
+      <cell />
+    </row>
+    <row>
+      <cell>1</cell>
+      <cell>示例记录</cell>
+      <cell>10</cell>
+      <cell />
+    </row>
+  </table>
+</nova-database>

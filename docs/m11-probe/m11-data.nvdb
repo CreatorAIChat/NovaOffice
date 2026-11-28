@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-16"?>
+<nova-database version="1" name="库存库">
+  <table name="库存">
+    <column>ID</column>
+    <column>名称</column>
+    <column>数量</column>
+    <column>备注</column>
+    <row>
+      <cell>1</cell>
+      <cell>示例记录</cell>
+      <cell>10</cell>
+      <cell />
+    </row>
+    <row>
+      <cell>2</cell>
+      <cell>螺栓</cell>
+      <cell>120</cell>
+      <cell>A 区</cell>
+    </row>
+  </table>
+  <table name="供应商">
+    <column>名称</column>
+    <column>联系人</column>
+    <row>
+      <cell>华东五金</cell>
+      <cell>王工</cell>
+    </row>
+  </table>
+</nova-database>

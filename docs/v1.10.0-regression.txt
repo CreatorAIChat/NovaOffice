@@ -1,0 +1,91 @@
+NOVA OFFICE v1.10.0 回归与交付记录
+=====================================
+
+日期：2026-11-28
+版本：1.10.0 / 1.10.0.0
+配置：Release，AnyCPU / x86 / x64
+构建：MSBuild 18 Professional，.NET Framework 4.8
+
+一、新增能力
+------------
+M20 Word
+- 修订：审阅页「修订」开关；插入标 Insert（蓝色下划线），删除不物理移除而标 Delete（红色删除线）；
+  「接受修订」删除所有 Delete 文本并清标记；「拒绝修订」删除所有 Insert 文本并清标记。
+- 样式：开始页「样式」；内置正文、标题 1/2/3、引用、代码六种；可改字体、字号、段后距、加粗、斜体、颜色；
+  应用样式同步段落与字符格式；修改样式定义重刷同名段落；DOCX 写 word/styles.xml 与 w:pStyle。
+- 多节：插入页「分节符 / 分节设置」；每节可独立页眉、页脚、页码、横向纸张；
+  布局遇分节符强制新页；DOCX 每节写 w:sectPr 与 headerN.xml/footerN.xml，末节写 body 末 sectPr。
+
+M21 Excel
+- 透视表：数据页「插入透视表 / 编辑透视表 / 刷新透视 / 删除透视表」；
+  选区自动识别首行表头；行字段、列字段（可无）、值字段；求和/计数/平均/最大/最小；
+  浮动透视对象可拖动、右下角手柄缩放；切换工作表清空活动对象。
+- 持久化：XLSX 自定义关系 urn:novaoffice:2019:pivots，
+  部件 application/vnd.novaoffice.spreadsheet.pivots+xml，路径 /xl/nova/pivots.xml；
+  NOVA 重新打开恢复区域、字段、聚合、锚点、尺寸与标题。
+
+M22 PPT
+- SmartArt：插入页「SmartArt / 编辑 SmartArt」；列表、流程、循环、层级四种布局；
+  条目逐行编辑，主题色可选；可移动、缩放、设置动画；PPTX 写为 p:grpSp 分组形状，
+  每个盒子仍是可编辑 p:sp；NOVA 通过 p:extLst 自定义命名空间还原布局与条目。
+- 母版：设计页「应用母版 / 母版设置」；标题、正文、页脚、页码四类占位符；
+  可设位置、宽高、字号、加粗、颜色；应用母版生成/同步可编辑对象；
+  PPTX 母版写 p:sldMaster + p:sldMaster/p:txStyles，版式写 p:sldLayout + p:ph，
+  幻灯片对象写 p:ph 继承；读取母版还原占位符定义。
+
+二、探针结果
+------------
+M11 七应用与 Word 图片 / Excel 批注          ALL PASS
+M12 保存重开                                ALL PASS
+M14 六类数据验证                            ALL PASS
+M15 Excel 五类原生图表                      ALL PASS
+M16 PPT 图表 / 动画 / 原生 p:timing / 内嵌工作簿 ALL PASS
+M19 Excel 图表拖动缩放                      ALL PASS
+M20 Word 修订 / 样式 / 分节                 ALL PASS
+M21 Excel 透视表模型 / 保存重开 / 聚合       ALL PASS
+M22 PPT SmartArt / 母版 / NVPPT 往返         ALL PASS
+M23 Word / Excel / PPT 新 UI 截图与重开      ALL PASS
+
+M23 断言明细：
+DOC_UI rev=2 sec=2 styles=6
+DOC_SAVE 9042 bytes
+PIVOT_UI 地区 × 产品 汇总
+PIVOT_REOPEN_UI 1
+PPT_UI 7 shapes / 3 placeholder
+PPT_REOPEN_UI 4 master placeholders / 3 placeholder
+
+三、OOXML 校验
+--------------
+见 docs/openxml-validate.txt：22 个文件，Open XML SDK OpenXmlValidator errors=0。
+新增：
+docs\m20-probe\m20-word.docx errors=0（2 节、两节不同页眉、横向/页码、2 个修订、标题样式、w:pStyle）
+docs\m21-probe\m21-pivot.xlsx errors=0（/xl/nova/pivots.xml 自定义部件）
+docs\m22-probe\m22-smartart.pptx errors=0（p:sldMaster/p:sldLayout 占位符、p:grpSp SmartArt、p:timing）
+
+四、安装器
+----------
+dist\NOVA_OFFICE_Setup.exe = 722,432 bytes
+SETUP_MACHINE=x86，SETUP_IS64=False，OS_IS64=True，AUTO_ARCH=x64
+DEFAULT_DIR=C:\Program Files\NOVA Office
+X86_VERSION=1.10.0.0，X86_SIZE=770048，X86_TEMPLATES=3，X86_LICENSE=True
+X64_VERSION=1.10.0.0，X64_SIZE=769536，X64_TEMPLATES=3，X64_LICENSE=True
+自动架构选择：x64（当前 64 位 Windows）
+
+五、发布包
+----------
+bin\NovaOffice.exe     770,048 bytes  1.10.0.0
+bin\x86\NovaOffice.exe 770,048 bytes  1.10.0.0
+bin\x64\NovaOffice.exe 769,536 bytes  1.10.0.0
+dist\NovaOffice_程序.zip 5,460,605 bytes（187 条目；含 docs、安装器、x86/x64、Templates）
+dist\NovaOffice_源码.zip 4,318,538 bytes（obj/bin 条目=0）
+
+六、已知边界
+------------
+- Word：删除分节符不会自动合并 Sections 索引；表格内修订不跟踪；外部 DOCX 首页/奇偶页不同
+  只按 default 页眉页脚读取。
+- Excel：透视表为 NOVA 浮动对象，定义存 /xl/nova/pivots.xml；Excel 打开时显示源数据，
+  不生成原生 pivotCache/pivotTable，不会出现 Excel 可交互透视表。
+- PPT：SmartArt 在 PowerPoint 中为可编辑分组形状，不生成 DrawingML dgm 部件；
+  母版/版式占位符已写入并可继承，但 NOVA 版式只有一套「NOVA 母版版式」；
+  动画在 PowerPoint 仍按淡入识别，精确淡入/飞入/缩放保存在 NOVA 扩展中。
+- 上述边界均在界面说明与 README 中如实标注，无空壳按钮。

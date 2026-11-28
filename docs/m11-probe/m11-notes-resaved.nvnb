@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-16"?>
+<nova-notebook version="1" title="项目笔记">
+  <page title="首页" modified="2026-11-28T08:01:08">
+    <rtf>{\rtf1\ansi\deff0{\fonttbl{\f0\fnil\fcharset0 Microsoft YaHei;}{\f1\fnil Microsoft YaHei;}}
+\viewkind4\uc1\pard\lang2052\f0\fs24\'b1\'ca\'bc\'c7\'d5\'fd\'ce\'c4\f1\par
+}
+</rtf>
+  </page>
+  <page title="第二页" modified="2026-11-28T08:01:08">
+    <rtf>{\rtf1\ansi\deff0{\fonttbl{\f0 Microsoft YaHei;}}\f0\fs24 第二页内容\par}</rtf>
+  </page>
+</nova-notebook>

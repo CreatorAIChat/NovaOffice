@@ -1,0 +1,17 @@
+﻿PASS Word.TOC heading count  [headings=4]
+PASS Word.TOC entry count  [entries=4]
+PASS Word.TOC page number from layout
+PASS Word.DOCX TOC styles roundtrip  [title=1, entries=4]
+PASS Word.DOCX TOC pStyle ids
+PASS Word paste TSV creates table  [3x3]
+PASS Word pasted table size  [3x3]
+PASS Word pasted table cells  [区域/李强]
+PASS PPT add image
+PASS PPT set image crop  [left=0.4]
+PASS PPTX srcRect crop roundtrip  [left=0.4]
+PASS PPTX XML a:srcRect
+PASS NVPPT crop roundtrip  [left=0.4]
+PASS PPT crop render removes left strip  [R=40, B=220]
+PASS PPT paste TSV creates table
+PASS PPT pasted table cells  [3x2 进行中]
+PASS PPT table copy writes TSV  [项目	状态 / 甲	完成 / 乙	进行中]

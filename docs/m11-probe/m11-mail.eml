@@ -1,0 +1,21 @@
+From: nova@example.com
+To: user@example.com
+Subject: =?UTF-8?B?5rWL6K+V6YKu5Lu2IMK3IOS4reaWh+S4u+mimA==?=
+Date: Sat, 28 Nov 2026 08:01:08 GMT
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="NOVA_162aba7f84f3465ab80fd97a0e47d12f"
+
+--NOVA_162aba7f84f3465ab80fd97a0e47d12f
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+6L+Z5piv5q2j5paH44CCCuesrOS6jOihjOWMheWQq+mZhOS7tuOAgg==
+
+--NOVA_162aba7f84f3465ab80fd97a0e47d12f
+Content-Type: text/plain; name="会议纪要.txt"
+Content-Disposition: attachment; filename="会议纪要.txt"
+Content-Transfer-Encoding: base64
+
+6ZmE5Lu25YaF5a65
+
+--NOVA_162aba7f84f3465ab80fd97a0e47d12f--

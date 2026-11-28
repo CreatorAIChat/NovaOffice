@@ -1,0 +1,142 @@
+NOVA Office v1.9.1 regression
+
+=== M11Probe.exe ===
+PASS MAIL_SUBJECT :: 测试邮件 · 中文主题
+PASS MAIL_BODY :: 这是正文。|第二行包含附件。
+PASS MAIL_ATTACHMENT :: 1/会议纪要.txt
+PASS MAIL_EDITOR_LOAD :: 邮件  ·  1 个附件  ·  0 KB  ·  14 字
+PASS MAIL_EDITOR_RESAVE :: 测试邮件 · 中文主题
+PASS NOTES_MODEL :: 2/首页
+PASS NOTES_RTF :: 68
+PASS NOTES_EDITOR_LOAD :: 笔记  ·  2 页  ·  8 字
+PASS NOTES_EDITOR_RESAVE :: E:\NovaOffice\docs\m11-probe\m11-notes-resaved.nvnb
+PASS DB_MODEL :: 2/2
+PASS DB_COLUMN :: 联系人
+PASS DB_EDITOR_LOAD :: 数据库  ·  2 张表  ·  2 行
+PASS DB_EDITOR_RESAVE :: E:\NovaOffice\docs\m11-probe\m11-data-resaved.nvdb
+PASS PUB_MODEL :: 6
+PASS PUB_RENDER_SIZE :: 794x1123
+PASS PUB_EDITOR_LOAD :: 出版物  ·  1 页  ·  第 1 页  ·  6 个对象
+PASS PUB_EDITOR_RESAVE :: E:\NovaOffice\docs\m11-probe\m11-pub-resaved.nvpub
+PASS PUB_PRINT_RENDER :: 1
+PASS PUB_IMAGE :: ok
+PASS DOC_IMAGE_LOAD :: 3
+PASS DOC_IMAGE_RENDER :: 1
+PASS XLSX_COMMENT :: 1
+PASS XLSX_COMMENT_AUTHOR :: 质检员
+M11 RESULT ALL PASS
+
+=== M12UiProbe.exe ===
+KIND Doc :: 第 1 / 1 页   ·   0 字 :: .docx
+PASS SAVE Doc :: 2696
+KIND Sheet :: Sheet1   ·   A1 :: .xlsx
+PASS SAVE Sheet :: 4856
+KIND Slide :: 第 1 / 1 页   ·   16:9   ·   3 个对象   ·   未选中 :: .pptx
+PASS SAVE Slide :: 13069
+KIND Mail :: 邮件  ·  0 个附件  ·  0 KB  ·  0 字 :: .eml
+PASS SAVE Mail :: 360
+PASS RELOAD Mail :: 邮件  ·  0 个附件  ·  0 KB  ·  0 字
+KIND Notes :: 笔记  ·  1 页  ·  0 字 :: .nvnb
+PASS UI notebold
+PASS UI notebullet
+PASS UI notepageadd
+PASS SAVE Notes :: 774
+PASS RELOAD Notes :: 笔记  ·  2 页  ·  0 字
+KIND Database :: 数据库  ·  1 张表  ·  1 行 :: .nvdb
+PASS UI dbaddrow
+PASS UI dbsort
+PASS SAVE Database :: 463
+PASS RELOAD Database :: 数据库  ·  1 张表  ·  2 行
+KIND Publisher :: 出版物  ·  1 页  ·  第 1 页  ·  3 个对象 :: .nvpub
+PASS UI pubrect
+PASS UI pubfront
+PASS UI pubbold
+PASS SAVE Publisher :: 994
+PASS RELOAD Publisher :: 出版物  ·  1 页  ·  第 1 页  ·  4 个对象
+M12 RESULT ALL PASS
+
+=== M14Probe.exe ===
+PASS WHOLE_PASS :: 5 在 1..10
+PASS WHOLE_REJECT :: 整数 介于 1 与 10
+PASS WHOLE_DECIMAL :: 该单元格只允许整数
+PASS DECIMAL_PASS :: 5.5
+PASS DATE_PASS :: 2026-06-01
+PASS DATE_REJECT :: 日期 介于 2026-01-01 与 2026-12-31
+PASS LEN_PASS :: 5 < 6
+PASS LEN_REJECT :: 文本长度 小于 6
+PASS XLSX_ROUNDTRIP :: 文本长度 小于 6
+M14 RESULT ALL PASS
+
+=== M15Probe.exe ===
+PASS CHART_COUNT :: 2
+PASS CHART_META :: 柱形图 季度销售 A2:B3
+PASS CHART_ANCHOR :: 520x320 @0,6
+PASS CHART_DATA :: 2 cat / 2 val
+PASS CHART_KINDS_COUNT :: 5
+M15 RESULT ALL PASS
+
+=== M16Probe.exe ===
+PASS PPT_NATIVE_TIMING :: p:timing + animEffect
+PASS PPT_EMBED_XLSX :: 1 embedded workbook
+PASS PPT_PAGES :: 1
+PASS PPT_CHART_COUNT :: 1
+PASS PPT_CHART_META :: Column 季度销售 legend=True
+PASS PPT_CHART_DATA :: 4 cat / 4 val
+PASS PPT_CHART_GEOM :: 160,190 820x450
+PASS PPT_ANIM_COUNT :: 2
+PASS PPT_ANIM_DATA :: Fade@0 / Zoom@800
+PASS PPT_CHART_KINDS :: 5
+PASS PPT_RESAVE :: 1 chart / 2 anim
+PASS NVPPT_NATIVE :: 1 chart / 2 anim / 4 val / 4 cat / Chart
+M16 RESULT ALL PASS
+
+=== M17UiProbe.exe ===
+PASS SHEET_CHART_UI :: Sheet1   ·   A1
+PASS PPT_ANIM_UI :: 2
+PASS PPT_SAVE :: 27273
+PASS PPT_REOPEN :: 第 1 / 1 页   ·   16:9   ·   5 个对象   ·   未选中
+M17 RESULT ALL PASS
+
+=== M19ChartDragProbe.exe ===
+PASS CHART_SELECT :: 季度销售
+PASS CHART_MOVE :: 0,6 -> 1,7
+PASS CHART_RESIZE :: 520x320 -> 620x380
+PASS CHART_GEOM_SAVE :: 1,7 620x380
+M19 RESULT ALL PASS
+
+=== installer payload ===
+SETUP_MACHINE=x86
+SETUP_IS64=False
+OS_IS64=True
+AUTO_ARCH=x64
+DEFAULT_DIR=C:\Program Files\NOVA Office
+X86_EXE=C:\Users\Administrator\AppData\Local\Temp\NovaOfficeVerify-x86-f0a00d91179345579d1f14b540b45c57\NovaOffice.exe
+X86_SIZE=715776
+X86_MACHINE=x86
+X86_VERSION=1.9.1.0
+X86_TEMPLATES=3
+X86_LICENSE=True
+X64_EXE=C:\Users\Administrator\AppData\Local\Temp\NovaOfficeVerify-x64-f79aa3d5e0ba4d828cd6662f51a81c54\NovaOffice.exe
+X64_SIZE=714752
+X64_MACHINE=x64
+X64_VERSION=1.9.1.0
+X64_TEMPLATES=3
+X64_LICENSE=True
+
+=== OOXML ===
+docs\m11-probe\m11-doc-image.docx errors=0
+docs\m11-probe\m11-comment.xlsx errors=0
+docs\m12-probe\m12-doc.docx errors=0
+docs\m12-probe\m12-sheet.xlsx errors=0
+docs\m12-probe\m12-slide.pptx errors=0
+docs\m13-probe\m13-image.docx errors=0
+docs\m13-probe\m13-comment.xlsx errors=0
+docs\m14-probe\m14-validation.xlsx errors=0
+docs\m15-probe\m15-chart.xlsx errors=0
+docs\m15-probe\m15-chart-kinds.xlsx errors=0
+docs\m16-probe\m16-ppt.pptx errors=0
+docs\m16-probe\m16-ppt-kinds.pptx errors=0
+docs\m16-probe\m16-ppt-resave.pptx errors=0
+docs\m17-probe\m17-ppt-chart.pptx errors=0
+docs\m17-probe\m17-sheet-chart.xlsx errors=0
+docs\m19-probe\m19-chart-drag.xlsx errors=0

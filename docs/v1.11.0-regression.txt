@@ -1,0 +1,95 @@
+NOVA OFFICE v1.11.0 回归报告（M24）
+================================================================
+构建环境：.NET Framework 4.8 / MSBuild 18 Professional / Windows 10+ / PowerShell 7
+构建命令：pwsh -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+产物版本：AnyCPU / x86 / x64 均为 1.11.0.0；安装器内嵌双架构 1.11.0.0
+
+一、本轮新增功能
+1. Word 分页符
+   - 插入页新增「分页符」，DocModel.InsertPageBreak(offset) 按光标拆段，新段 PageBreakBefore=true
+   - DocLayout 每段起始检测，强制 page++ 并从新页内容起点排版；分节符优先，不重复换页
+   - DOCX 写出 w:pPr/w:pageBreakBefore，读取还原；打开外部 DOCX 同样生效
+   - PageBreakCount 暴露模型计数；状态栏与视图滚动正常
+2. Word 文字高亮
+   - 开始页新增「高亮 / 清除高亮」，SetHighlight(Color) 通过 ApplyChar 作用于选区或待输入 run
+   - DRun.Highlight 默认 Transparent，Clone 复制；绘制时逐字与整段两条路径均先铺底色
+   - DOCX 在 w:rPr/w:shd（val=clear color=auto fill=RRGGBB）写出，读取 shd@fill 还原
+3. Excel 自动筛选
+   - SheetFilter（区域 R1/C1/R2/C2、筛选列、允许值列表）；SheetModel.Filter
+   - IsRowHidden 按筛选列唯一值判断；行折叠渲染（RowY/RowAtY/RowHAt），隐藏行不占高度
+   - 行号、网格、背景、文本、选区、滚动、冻结区、编辑框、图表/透视表锚点全部改用折叠几何
+   - 数据页新增「自动筛选 / 清除筛选」，对话框按列列出唯一值并多选；自动跳到首个可见行
+   - XLSX 写出 autoFilter（ref + filterColumn colId + filters/filter val）与 row hidden=1；读回还原
+4. PPT 可编辑表格
+   - ShKind.Table；模型保存行列、单元格文本、列宽、行高、表头底色；EnsureTable/Clone/NVPPT 全链路
+   - SlideRender 绘制表头填充、单元格边框、居中文本与省略号
+   - 插入页新增「插入表格 / 编辑表格」；行列 1–20 / 1–12，单元格网格双击编辑
+   - PPTX 写 p:graphicFrame + a:graphicData(uri=.../table) + a:tbl/tblPr/tblGrid/tr/tc；读取还原
+   - NVPPT 写 tablerows/tablecols/tableheader + colwidths/rowheights/tablecells，读取还原
+
+二、功能探针
+M24Probe（docs/m24-probe/m24-probe.txt）
+   PASS Word.InsertPageBreak count            count=1
+   PASS Word.DOCX paragraph count             4/4
+   PASS Word.DOCX pageBreakBefore roundtrip   pages=1
+   PASS Word.DOCX shd highlight roundtrip     highlightedRuns=1
+   PASS Word.DOCX PageBreakCount              1
+   PASS Word DOCX XML pageBreakBefore / shd
+   PASS Sheet filter hides 华北 / keeps 华东
+   PASS Sheet visible row count               3
+   PASS Sheet unique filter values            3
+   PASS XLSX autoFilter roundtrip             A1:C5
+   PASS XLSX filter column & values           col=0, n=2
+   PASS XLSX hidden row derivation / XML autoFilter / XML hidden row
+   PASS PPTX table roundtrip                  4x3
+   PASS PPTX table rows/cols / cell text / grid sizes / header fill E8F0F8
+   PASS PPTX XML a:tbl / grid & cells
+   PASS NVPPT table roundtrip                 4x3
+   PASS NVPPT table cell text                 31% / 12 cells
+   ALL PASS
+
+M24UiProbe（docs/m24-probe）
+   PASS DOC_UI pagebreak                      1
+   PASS DOC_UI highlight text
+   PASS DOC_UI layout pages                   2
+   PASS SHEET_UI visible rows                 3
+   PASS PPT_UI table                          410万
+   ALL PASS
+
+三、历史探针回归（v1.11.0 二进制）
+M11Probe  ALL PASS（Word 图片 / Excel 批注）
+M14Probe  ALL PASS（数据验证 / XLSX 往返）
+M15Probe  ALL PASS（Excel 图表锚点 / 数据 / 五类）
+M16Probe  ALL PASS（PPT 图表 / 动画 / NVPPT）
+M19ChartDragProbe ALL PASS（图表拖动缩放 / 保存）
+M20WordProbe ALL PASS（修订插入 / 接受 / 拒绝）
+M21PivotProbe ALL PASS（透视表几何 / 重算 / 平均）
+M22PptProbe ALL PASS（SmartArt / 母版占位符 / 动画）
+M23UiProbe ALL PASS（Word 修订样式分节 / Excel 透视表 / PPT SmartArt 母版 UI）
+
+四、Open XML 校验（OpenXmlValidator）
+docs/openxml-validate.txt 共 25 个文件，全部 errors=0。新增：
+   docs/m24-probe/m24-pagebreak-highlight.docx errors=0
+   docs/m24-probe/m24-filter.xlsx errors=0
+   docs/m24-probe/m24-table.pptx errors=0
+M20/M21/M22/M23 重新产出文件复验仍为 0。
+
+五、安装器与架构
+docs/setup-verify.txt（32 位 PowerShell 反射校验）
+   SETUP_MACHINE=x86 / SETUP_IS64=False / OS_IS64=True / AUTO_ARCH=x64
+   DEFAULT_DIR=C:\Program Files\NOVA Office
+   X86_EXE=x86 / X86_VERSION=1.11.0.0 / X86_TEMPLATES=3 / X86_LICENSE=True
+   X64_EXE=x64 / X64_VERSION=1.11.0.0 / X64_TEMPLATES=3 / X64_LICENSE=True
+   AnyCPU / x86 / x64 文件版本均 1.11.0.0
+
+六、界面截图
+   docs/m24-probe/m24-doc-highlight.png   开始页高亮按钮 + 黄色高亮正文
+   docs/m24-probe/m24-doc-pagebreak.png   插入页分页符按钮
+   docs/m24-probe/m24-doc-page2.png       第二页强制换页效果（1/2 标记）
+   docs/m24-probe/m24-sheet-filter.png    数据页自动筛选/清除筛选 + 隐藏行
+   docs/m24-probe/m24-ppt-table.png       插入页插入表格/编辑表格 + 4×3 表格对象
+
+七、交付
+   dist\NOVA_OFFICE_Setup.exe        x86 安装器，内嵌 x86/x64 payload
+   dist\NovaOffice_程序.zip          可直接运行程序包
+   dist\NovaOffice_源码.zip          完整源码包（无 obj/bin）

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-16"?>
+<nova-publication version="1" title="产品单页">
+  <page width="794" height="1123" background="-1">
+    <element kind="0" x="64" y="70" w="666" h="70" font="40" bold="1" italic="0" color="-14736336" fill="-1511170" line="-13668371" hasfill="1">
+      <text>NOVA 出版物</text>
+    </element>
+    <element kind="0" x="64" y="146" w="666" h="34" font="15" bold="0" italic="0" color="-9735552" fill="-1511170" line="-13668371" hasfill="1">
+      <text>双击文字即可编辑；拖动可移动，右下角手柄可缩放。</text>
+    </element>
+    <element kind="1" x="64" y="200" w="666" h="8" font="18" bold="0" italic="0" color="-14736336" fill="-13668371" line="-13668371" hasfill="1">
+      <text />
+    </element>
+    <element kind="1" x="64" y="260" w="300" h="120" font="18" bold="0" italic="0" color="-14736336" fill="-5940" line="-34304" hasfill="1">
+      <text />
+    </element>
+    <element kind="0" x="80" y="280" w="260" h="80" font="22" bold="1" italic="0" color="-8765952" fill="-1511170" line="-13668371" hasfill="1">
+      <text>形状上的文字</text>
+    </element>
+    <element kind="0" x="64" y="420" w="666" h="60" font="28" bold="0" italic="0" color="-14736336" fill="-1511170" line="-13668371" hasfill="1">
+      <text>NOVA Publisher 实际排版画布</text>
+    </element>
+    <element kind="2" x="430" y="280" w="180" h="120" font="18" bold="0" italic="0" color="-14736336" fill="-1511170" line="-13668371" hasfill="1" image="iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAYAAACiu5n/AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACrSURBVGhD7Y9RCoAwDEM9nQfzTN5P8WNQQkP90BWyCA+XrGLfth/ntRIbFupYWB0Lq2NhdSysjoXVocLjiWeWcZ5l/EcHVPghWxgXz2bwnOUuSmEUxcWZZDaHXQe/CLMZ7DsohcebLR1zNYN9B58K4yx22d1sXgnHMy5cZeyy+5lQ4fiMzO7wO8yxwzwbKqyKhdWxsDoWVsfC6lhYHQurY2F1LKyOhdVZTvgGshm2R6Tk1rEAAAAASUVORK5CYII=">
+      <text />
+    </element>
+  </page>
+</nova-publication>
