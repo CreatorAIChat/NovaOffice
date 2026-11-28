@@ -6,7 +6,7 @@ using NovaOffice.Core;
 namespace NovaOffice.UI
 {
     /// <summary>单元格批注编辑器（原生 Excel 批注，保存为 comments + VML）。</summary>
-    public class CellCommentForm : Form
+    public class CellCommentForm : NovaDialogForm
     {
         private readonly TextBox _text;
         private readonly TextBox _author;
@@ -14,15 +14,14 @@ namespace NovaOffice.UI
         public string Author { get { return _author.Text; } }
 
         private CellCommentForm(string cell, string text, string author)
+            : base("单元格批注", new Size(440, 270))
         {
             Text = "单元格批注 · " + cell;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(440, 270);
             BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
-            Controls.Add(new Label { Text = "批注内容", Location = new Point(18, 14), Size = new Size(200, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "批注内容", Location = new Point(18, 14), Size = new Size(200, 18), ForeColor = Theme.Muted });
             _text = new TextBox
             {
                 Location = new Point(18, 36),
@@ -32,13 +31,13 @@ namespace NovaOffice.UI
                 BorderStyle = BorderStyle.FixedSingle,
                 Text = text ?? ""
             };
-            Controls.Add(_text);
-            Controls.Add(new Label { Text = "作者", Location = new Point(18, 196), Size = new Size(60, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(_text);
+            Body.Controls.Add(new Label { Text = "作者", Location = new Point(18, 196), Size = new Size(60, 18), ForeColor = Theme.Muted });
             _author = new TextBox { Location = new Point(70, 192), Size = new Size(180, 24), BorderStyle = BorderStyle.FixedSingle, Text = author ?? "NOVA" };
-            Controls.Add(_author);
+            Body.Controls.Add(_author);
             var ok = new Button { Text = "保存批注", Location = new Point(232, 226), Size = new Size(94, 30), DialogResult = DialogResult.OK };
             var del = new Button { Text = "删除批注", Location = new Point(330, 226), Size = new Size(92, 30), DialogResult = DialogResult.Abort };
-            Controls.Add(ok); Controls.Add(del);
+            Body.Controls.Add(ok); Body.Controls.Add(del);
             AcceptButton = ok;
         }
 

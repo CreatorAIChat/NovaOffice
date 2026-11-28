@@ -2,12 +2,14 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using MessageBox = NovaOffice.UI.NovaMessageBox;
 using NovaOffice.Core;
+using NovaOffice.UI;
 
 namespace NovaOffice.Mail
 {
     /// <summary>SMTP 发送设置；配置保存在用户目录，下一次发送自动带出。</summary>
-    public class SmtpForm : Form
+    public class SmtpForm : NovaDialogForm
     {
         private readonly TextBox _host;
         private readonly TextBox _port;
@@ -22,36 +24,37 @@ namespace NovaOffice.Mail
         public bool Ssl { get { return _ssl.Checked; } }
 
         public SmtpForm(MailDoc doc)
+            : base("发送邮件 · SMTP 设置", new Size(440, 350))
         {
             Text = "发送邮件 · SMTP 设置";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
+            
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(440, 300);
+            
             BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
 
             var cfg = Load();
-            _host = Row("SMTP 服务器", 24, cfg.Length > 0 ? cfg[0] : "");
-            _port = Row("端口", 64, cfg.Length > 1 ? cfg[1] : "465");
-            _ssl = new CheckBox { Text = "使用 SSL / TLS", Location = new Point(120, 102), Size = new Size(180, 22), Checked = cfg.Length < 4 || cfg[3] != "0" };
-            Controls.Add(_ssl);
-            _user = Row("账号", 132, cfg.Length > 2 ? cfg[2] : (doc != null ? doc.From : ""));
-            _pass = Row("密码 / 授权码", 172, cfg.Length > 4 ? cfg[4] : "");
+            _host = Row("SMTP 服务器", 38, cfg.Length > 0 ? cfg[0] : "");
+            _port = Row("端口", 100, cfg.Length > 1 ? cfg[1] : "465");
+            _ssl = new CheckBox { Text = "使用 SSL / TLS", Location = new Point(24, 138), Size = new Size(180, 22), Checked = cfg.Length < 4 || cfg[3] != "0" };
+            Body.Controls.Add(_ssl);
+            _user = Row("账号", 188, cfg.Length > 2 ? cfg[2] : (doc != null ? doc.From : ""));
+            _pass = Row("密码 / 授权码", 248, cfg.Length > 4 ? cfg[4] : "");
             _pass.UseSystemPasswordChar = true;
 
             var tip = new Label
             {
                 Text = "示例：smtp.qq.com / 465；企业邮箱请填写管理员提供的服务器。",
-                Location = new Point(24, 210),
+                Location = new Point(24, 282),
                 Size = new Size(390, 20),
                 ForeColor = Theme.Muted,
                 Font = UiScale.UiFont(8f)
             };
-            Controls.Add(tip);
+            Body.Controls.Add(tip);
 
-            var ok = new Button { Text = "发送", Location = new Point(238, 246), Size = new Size(88, 30), DialogResult = DialogResult.OK };
-            var cancel = new Button { Text = "取消", Location = new Point(330, 246), Size = new Size(84, 30), DialogResult = DialogResult.Cancel };
+            var ok = new Button { Text = "发送", Location = new Point(238, 312), Size = new Size(88, 30), DialogResult = DialogResult.OK };
+            var cancel = new Button { Text = "取消", Location = new Point(330, 312), Size = new Size(84, 30), DialogResult = DialogResult.Cancel };
             ok.Click += (s, e) =>
             {
                 int p;
@@ -63,15 +66,15 @@ namespace NovaOffice.Mail
                 }
                 Save();
             };
-            Controls.Add(ok); Controls.Add(cancel);
+            Body.Controls.Add(ok); Body.Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
         }
 
         private TextBox Row(string label, int y, string value)
         {
-            Controls.Add(new Label { Text = label, Location = new Point(24, y - 20), Size = new Size(390, 18), ForeColor = Theme.Muted, Font = UiScale.UiFont(8.3f) });
+            Body.Controls.Add(new Label { Text = label, Location = new Point(24, y - 20), Size = new Size(390, 18), ForeColor = Theme.Muted, Font = UiScale.UiFont(8.3f) });
             var box = new TextBox { Location = new Point(24, y), Size = new Size(390, 24), Text = value, BorderStyle = BorderStyle.FixedSingle };
-            Controls.Add(box);
+            Body.Controls.Add(box);
             return box;
         }
 
@@ -105,3 +108,5 @@ namespace NovaOffice.Mail
         }
     }
 }
+
+

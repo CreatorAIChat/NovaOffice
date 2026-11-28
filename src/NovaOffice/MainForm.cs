@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using MessageBox = NovaOffice.UI.NovaMessageBox;
 using NovaOffice.Core;
 using NovaOffice.Ai;
 using NovaOffice.Doc;
@@ -151,9 +152,9 @@ namespace NovaOffice
             _tabs.Visible = true;
             _status.Visible = true;
 
-            _ribbon.SetBounds(0, TitleH, ClientSize.Width, Ribbon.TabH + Ribbon.BarH);
-            _tabs.SetBounds(0, TitleH + Ribbon.TabH + Ribbon.BarH, ClientSize.Width, DocTabStrip.HeightPx);
-            int top = TitleH + Ribbon.TabH + Ribbon.BarH + DocTabStrip.HeightPx;
+            _ribbon.SetBounds(0, TitleH, ClientSize.Width, _ribbon.Height);
+            _tabs.SetBounds(0, TitleH + _ribbon.Height, ClientSize.Width, DocTabStrip.HeightPx);
+            int top = TitleH + _ribbon.Height + DocTabStrip.HeightPx;
             int bottom = ClientSize.Height - StatusH;
             foreach (var ed in _editors)
             {
@@ -1290,7 +1291,7 @@ namespace NovaOffice
             {
                 tabs.Add(Lang.S("文件")); tabs.Add(Lang.S("开始")); tabs.Add(Lang.S("插入"));
                 tabs.Add(Lang.S("设计")); tabs.Add(Lang.S("放映")); tabs.Add(Lang.S("视图"));
-                tabs.Add(Lang.S("页面"));
+                tabs.Add(Lang.S("页面")); tabs.Add(Lang.S("图片"));
                 if (tab == 0)
                 {
                     AddFileItems(items);
@@ -1354,11 +1355,28 @@ namespace NovaOffice
                     items.Add(R("zoomout", "缩小", "zoomout", "视图"));
                     items.Add(R("resetzoom", "适配", "grid", "视图"));
                 }
-                else
+                else if (tab == 6)
                 {
                     items.Add(R("print", "打印", "export", "输出"));
                     items.Add(R("pdf", "导出 PDF", "export", "输出"));
                     items.Add(R("saveas", "另存为", "save", "文件"));
+                }
+                else
+                {
+                    items.Add(R("image", "插入图片", "image", "图片"));
+                    items.Add(R("pptimagecrop", "图片裁剪", "image", "图片"));
+                    items.Add(R("pptimagesize", "图片大小", "grid", "图片"));
+                    items.Add(R("pptimagefit", "适应页面", "grid", "图片"));
+                    items.Add(R("pptimagecropreset", "重置裁剪", "refresh", "图片"));
+                    items.Add(R("pptimagereplace", "替换图片", "image", "图片"));
+                    items.Add(R("pptfliph", "水平翻转", "refresh", "图片"));
+                    items.Add(R("pptflipv", "垂直翻转", "refresh", "图片"));
+                    items.Add(R("pptimageeffects", "图片效果", "spark", "图片"));
+                    items.Add(R("pptimagecompress", "压缩图片", "save", "图片"));
+                    items.Add(R("copyshape", "复制对象", "duplicate", "剪贴板"));
+                    items.Add(R("pasteshape", "粘贴对象", "save", "剪贴板"));
+                    items.Add(R("front", "置顶", "front", "排列"));
+                    items.Add(R("sendback", "置底", "sendback", "排列"));
                 }
             }
 
@@ -1367,6 +1385,7 @@ namespace NovaOffice
             items.Insert(0, R("ai", "AI 创作", "spark", "智能"));
             _ribbon.SetContent(tabs, items);
             _ribbon.SetActiveTab(tab);
+            LayoutUI();
         }
 
         // ---------------- 命令 ----------------
@@ -1590,6 +1609,14 @@ namespace NovaOffice
                     case "ppttable": InsertPptTable(slide); break;
                     case "editppttable": EditPptTable(slide); break;
                     case "pptimagecrop": CropPptImage(slide); break;
+                    case "pptimagesize": SetPptImageSize(slide); break;
+                    case "pptimagefit": FitPptImage(slide); break;
+                    case "pptimagecropreset": ResetPptImageCrop(slide); break;
+                    case "pptimagereplace": ReplacePptImage(slide); break;
+                    case "pptfliph": if (slide.FlipSelectedImage(true)) _status.Info = "图片已水平翻转"; break;
+                    case "pptflipv": if (slide.FlipSelectedImage(false)) _status.Info = "图片已垂直翻转"; break;
+                    case "pptimageeffects": EditPptImageEffects(slide); break;
+                    case "pptimagecompress": CompressPptImage(slide); break;
                     case "bold": slide.ToggleBold(); break;
                     case "italic": slide.ToggleItalic(); break;
                     case "fontup": slide.GrowFont(); break;
@@ -1817,6 +1844,123 @@ namespace NovaOffice
             if (slide.SetSelectedImageCrop(l, t, r, b))
                 _status.Info = "图片已裁剪：左 " + (int)Math.Round(l * 100) + "% / 上 " + (int)Math.Round(t * 100)
                     + "% / 右 " + (int)Math.Round(r * 100) + "% / 下 " + (int)Math.Round(b * 100) + "%";
+        }
+
+        private void SetPptImageSize(SlideEditor slide)
+        {
+            var el = slide.SelectedElement;
+            if (el == null || el.Kind != ShKind.Image)
+            {
+                MessageBox.Show(this, "请先选中一张图片，再修改图片大小。", "图片大小",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            float w, h;
+            if (!PptImageSizeForm.Show(this, el.W, el.H, out w, out h)) return;
+            if (slide.SetSelectedImageSize(w, h))
+                _status.Info = "图片大小已设为 " + (int)Math.Round(w) + " × " + (int)Math.Round(h);
+        }
+
+        private void FitPptImage(SlideEditor slide)
+        {
+            if (slide.FitSelectedImageToSlide())
+                _status.Info = "图片已按比例适应幻灯片页面";
+            else
+                MessageBox.Show(this, "请先选中一张图片，再执行适应页面。", "适应页面",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void ResetPptImageCrop(SlideEditor slide)
+        {
+            if (slide.ResetSelectedImageCrop())
+                _status.Info = "图片裁剪已重置";
+            else
+                MessageBox.Show(this, "请先选中一张图片，再重置裁剪。", "重置裁剪",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void ReplacePptImage(SlideEditor slide)
+        {
+            var el = slide.SelectedElement;
+            if (el == null || el.Kind != ShKind.Image)
+            {
+                MessageBox.Show(this, "请先选中一张图片，再替换图片内容。", "替换图片",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            using (var dlg = new OpenFileDialog())
+            {
+                dlg.Title = "替换图片";
+                dlg.Filter = "图片文件 (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp|所有文件 (*.*)|*.*";
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                if (slide.ReplaceSelectedImage(dlg.FileName))
+                    _status.Info = "图片已替换，位置、尺寸与裁剪保持不变";
+                else
+                    MessageBox.Show(this, "无法读取所选图片文件。", "替换图片",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void EditPptImageEffects(SlideEditor slide)
+        {
+            var el = slide.SelectedElement;
+            if (el == null || el.Kind != ShKind.Image)
+            {
+                MessageBox.Show(this, "请先选中一张图片，再调整图片效果。", "图片效果",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            var img = SlideRender.GetCachedImage(el.ImageData);
+            if (img == null)
+            {
+                MessageBox.Show(this, "当前图片数据无法解码。", "图片效果",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            ImageEffectSettings settings;
+            if (!PptImageEffectsForm.Show(this, img, ImageEffectSettings.From(el), out settings)) return;
+            bool ok = settings.IsDefault ? slide.ResetSelectedImageEffects() : slide.SetSelectedImageEffects(settings);
+            if (!ok) return;
+            if (settings.IsDefault)
+            {
+                _status.Info = "图片效果已重置";
+                return;
+            }
+            string summary = "图片效果已应用";
+            if (settings.Brightness != 0) summary += " · 亮度 " + (settings.Brightness > 0 ? "+" : "") + settings.Brightness;
+            if (settings.Contrast != 0) summary += " · 对比度 " + (settings.Contrast > 0 ? "+" : "") + settings.Contrast;
+            if (settings.Transparency != 0) summary += " · 透明度 " + settings.Transparency + "%";
+            if (settings.Grayscale) summary += " · 灰度";
+            if (settings.BorderWidth > 0) summary += " · 边框 " + settings.BorderWidth + " 磅";
+            if (settings.Shadow) summary += " · 外阴影";
+            _status.Info = summary;
+        }
+
+        private void CompressPptImage(SlideEditor slide)
+        {
+            var el = slide.SelectedElement;
+            if (el == null || el.Kind != ShKind.Image)
+            {
+                MessageBox.Show(this, "请先选中一张图片，再进行压缩。", "压缩图片",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            int before, after;
+            if (slide.CompressSelectedImage(1920, 85, out before, out after))
+            {
+                int pct = before <= 0 ? 0 : (int)Math.Round(100.0 * after / before);
+                _status.Info = "图片已压缩：" + (before / 1024) + " KB → " + (after / 1024) + " KB（" + pct + "%）";
+            }
+            else if (before > 0)
+            {
+                MessageBox.Show(this, "当前图片已足够小，压缩后体积未下降，未替换原图。", "压缩图片",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show(this, "当前图片无法压缩，请确认图片数据完整。", "压缩图片",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void ApplySlideMaster(SlideEditor slide)
@@ -2376,3 +2520,5 @@ namespace NovaOffice
         }
     }
 }
+
+

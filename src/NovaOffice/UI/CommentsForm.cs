@@ -1,13 +1,14 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using MessageBox = NovaOffice.UI.NovaMessageBox;
 using NovaOffice.Core;
 using NovaOffice.Doc;
 
 namespace NovaOffice.UI
 {
     /// <summary>Word 批注面板：查看、添加、删除，批注锚定当前选区所在段落。</summary>
-    public class CommentsForm : Form
+    public class CommentsForm : NovaDialogForm
     {
         private readonly DocEditor _doc;
         private readonly ListBox _list;
@@ -15,48 +16,32 @@ namespace NovaOffice.UI
         private readonly Label _count;
 
         public CommentsForm(DocEditor doc)
+            : base("批注", new Size(580, 382), true, new Size(460, 292))
         {
             _doc = doc;
             Text = "批注";
-            FormBorderStyle = FormBorderStyle.SizableToolWindow;
-            StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(580, 430);
-            MinimumSize = new Size(460, 340);
-            BackColor = Color.FromArgb(248, 250, 252);
+            BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-
-            var head = new Panel { Location = new Point(0, 0), Size = new Size(580, 48), BackColor = Theme.Ink, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
-            Controls.Add(head);
-            head.Controls.Add(new Label
-            {
-                Text = "NOVA  ·  批注",
-                ForeColor = Color.White,
-                BackColor = Color.Transparent,
-                Font = UiScale.UiFont(10.5f, FontStyle.Bold),
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(16, 0, 0, 0)
-            });
 
             _count = new Label
             {
-                Location = new Point(0, 48),
+                Location = new Point(0, 0),
                 Size = new Size(580, 26),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(16, 0, 0, 0),
                 ForeColor = Theme.Muted,
-                Font = UiScale.UiFont(8.5f)
+                Font = UiScale.UiFont(8.5f),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
-            Controls.Add(_count);
+            Body.Controls.Add(_count);
 
             var bottom = new Panel
             {
-                Location = new Point(0, 286),
+                Location = new Point(0, 238),
                 Size = new Size(580, 144),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
             };
-            Controls.Add(bottom);
+            Body.Controls.Add(bottom);
 
             _input = new TextBox
             {
@@ -76,8 +61,7 @@ namespace NovaOffice.UI
             {
                 Text = "添加批注（锚定选区）",
                 Location = new Point(0, 8),
-                Size = new Size(168, 30),
-                FlatStyle = FlatStyle.System
+                Size = new Size(168, 30)
             };
             add.Click += (s, e) =>
             {
@@ -92,8 +76,7 @@ namespace NovaOffice.UI
             {
                 Text = "删除所选",
                 Location = new Point(176, 8),
-                Size = new Size(96, 30),
-                FlatStyle = FlatStyle.System
+                Size = new Size(96, 30)
             };
             del.Click += (s, e) =>
             {
@@ -109,8 +92,7 @@ namespace NovaOffice.UI
                 DialogResult = DialogResult.OK,
                 Location = new Point(440, 8),
                 Size = new Size(96, 30),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                FlatStyle = FlatStyle.System
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
             row.Controls.Add(close);
             AcceptButton = null;
@@ -118,7 +100,7 @@ namespace NovaOffice.UI
 
             _list = new ListBox
             {
-                Location = new Point(14, 78),
+                Location = new Point(14, 30),
                 Size = new Size(552, 200),
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 BorderStyle = BorderStyle.FixedSingle,
@@ -133,7 +115,7 @@ namespace NovaOffice.UI
                 MessageBox.Show(this, c.Text, "批注 · 段落 " + (c.P1 + 1) + (c.P2 != c.P1 ? "-" + (c.P2 + 1) : "") + " · " + c.Author,
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
-            Controls.Add(_list);
+            Body.Controls.Add(_list);
 
             RefreshList();
         }
@@ -152,3 +134,5 @@ namespace NovaOffice.UI
         }
     }
 }
+
+

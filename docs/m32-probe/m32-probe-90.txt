@@ -1,0 +1,36 @@
+PASS m32-start-90 cards inside :: 1380x864
+PASS m32-doc-tab0-90 ribbon labels fit :: 12 items / width 1380
+PASS m32-doc-tab1-90 ribbon labels fit :: 18 items / width 1380
+PASS m32-doc-tab2-90 ribbon labels fit :: 14 items / width 1380
+PASS m32-doc-tab3-90 ribbon labels fit :: 7 items / width 1380
+PASS m32-doc-tab4-90 ribbon labels fit :: 13 items / width 1380
+PASS m32-doc-tab5-90 ribbon labels fit :: 6 items / width 1380
+PASS m32-sheet-tab0-90 ribbon labels fit :: 12 items / width 1380
+PASS m32-sheet-tab1-90 ribbon labels fit :: 15 items / width 1380
+PASS m32-sheet-tab2-90 ribbon labels fit :: 10 items / width 1380
+PASS m32-sheet-tab3-90 ribbon labels fit :: 25 items / width 1380
+PASS m32-sheet-tab4-90 ribbon labels fit :: 7 items / width 1380
+PASS m32-sheet-tab5-90 ribbon labels fit :: 7 items / width 1380
+PASS m32-sheet-tab6-90 ribbon labels fit :: 6 items / width 1380
+PASS m32-slide-tab0-90 ribbon labels fit :: 12 items / width 1380
+PASS m32-slide-tab1-90 ribbon labels fit :: 15 items / width 1380
+PASS m32-slide-tab2-90 ribbon labels fit :: 20 items / width 1380
+PASS m32-slide-tab3-90 ribbon labels fit :: 13 items / width 1380
+PASS m32-slide-tab4-90 ribbon labels fit :: 5 items / width 1380
+PASS m32-slide-tab5-90 ribbon labels fit :: 6 items / width 1380
+PASS m32-slide-tab6-90 ribbon labels fit :: 6 items / width 1380
+PASS m32-slide-tab7-90 ribbon labels fit :: 17 items / width 1380
+PASS m32-mail-tab0-90 ribbon labels fit :: 8 items / width 1380
+PASS m32-mail-tab1-90 ribbon labels fit :: 7 items / width 1380
+PASS m32-notes-tab0-90 ribbon labels fit :: 12 items / width 1380
+PASS m32-notes-tab1-90 ribbon labels fit :: 9 items / width 1380
+PASS m32-notes-tab2-90 ribbon labels fit :: 6 items / width 1380
+PASS m32-database-tab0-90 ribbon labels fit :: 12 items / width 1380
+PASS m32-database-tab1-90 ribbon labels fit :: 7 items / width 1380
+PASS m32-database-tab2-90 ribbon labels fit :: 8 items / width 1380
+PASS m32-pub-tab0-90 ribbon labels fit :: 12 items / width 1380
+PASS m32-pub-tab1-90 ribbon labels fit :: 12 items / width 1380
+PASS m32-pub-tab2-90 ribbon labels fit :: 6 items / width 1380
+PASS m32-pub-tab3-90 ribbon labels fit :: 9 items / width 1380
+M32 RESULT ALL PASS
+

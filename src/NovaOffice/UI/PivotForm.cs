@@ -7,7 +7,7 @@ using NovaOffice.Sheet;
 namespace NovaOffice.UI
 {
     /// <summary>透视表字段与汇总方式设置。</summary>
-    public class PivotForm : Form
+    public class PivotForm : NovaDialogForm
     {
         private readonly ComboBox _row;
         private readonly ComboBox _col;
@@ -23,49 +23,48 @@ namespace NovaOffice.UI
         public string PivotTitle { get { return _title.Text.Trim(); } }
 
         private PivotForm(string range, string[] fields, SheetPivot p)
+            : base("透视表", new Size(500, 350))
         {
             _c1 = p.C1;
             Text = "透视表 · " + range;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(500, 350);
             BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
 
-            Controls.Add(new Label { Text = "数据区域", Location = new Point(18, 16), Size = new Size(72, 18), ForeColor = Theme.Muted });
-            Controls.Add(new Label { Text = range, Location = new Point(96, 16), Size = new Size(370, 18), ForeColor = Theme.Ink });
+            Body.Controls.Add(new Label { Text = "数据区域", Location = new Point(18, 16), Size = new Size(72, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = range, Location = new Point(96, 16), Size = new Size(370, 18), ForeColor = Theme.Ink });
 
-            Controls.Add(new Label { Text = "标题", Location = new Point(18, 50), Size = new Size(72, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "标题", Location = new Point(18, 50), Size = new Size(72, 18), ForeColor = Theme.Muted });
             _title = new TextBox { Location = new Point(96, 46), Size = new Size(370, 24), BorderStyle = BorderStyle.FixedSingle, Text = p.Title ?? "" };
-            Controls.Add(_title);
+            Body.Controls.Add(_title);
 
-            Controls.Add(new Label { Text = "行字段", Location = new Point(18, 88), Size = new Size(72, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "行字段", Location = new Point(18, 88), Size = new Size(72, 18), ForeColor = Theme.Muted });
             _row = new ComboBox { Location = new Point(96, 84), Size = new Size(170, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             _row.Items.AddRange(fields);
             _row.SelectedIndex = Math.Max(0, Math.Min(fields.Length - 1, p.RowField - p.C1));
-            Controls.Add(_row);
+            Body.Controls.Add(_row);
 
-            Controls.Add(new Label { Text = "列字段", Location = new Point(286, 88), Size = new Size(62, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "列字段", Location = new Point(286, 88), Size = new Size(62, 18), ForeColor = Theme.Muted });
             _col = new ComboBox { Location = new Point(352, 84), Size = new Size(114, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             _col.Items.Add("（无）");
             _col.Items.AddRange(fields);
             _col.SelectedIndex = p.ColField < 0 ? 0 : Math.Max(0, Math.Min(fields.Length, p.ColField - p.C1 + 1));
-            Controls.Add(_col);
+            Body.Controls.Add(_col);
 
-            Controls.Add(new Label { Text = "值字段", Location = new Point(18, 126), Size = new Size(72, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "值字段", Location = new Point(18, 126), Size = new Size(72, 18), ForeColor = Theme.Muted });
             _val = new ComboBox { Location = new Point(96, 122), Size = new Size(170, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             _val.Items.AddRange(fields);
             _val.SelectedIndex = Math.Max(0, Math.Min(fields.Length - 1, (p.ValueField < 0 ? p.C2 : p.ValueField) - p.C1));
-            Controls.Add(_val);
+            Body.Controls.Add(_val);
 
-            Controls.Add(new Label { Text = "汇总", Location = new Point(286, 126), Size = new Size(62, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "汇总", Location = new Point(286, 126), Size = new Size(62, 18), ForeColor = Theme.Muted });
             _agg = new ComboBox { Location = new Point(352, 122), Size = new Size(114, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             _agg.Items.AddRange(new object[] { "求和", "计数", "平均值", "最大值", "最小值" });
             _agg.SelectedIndex = (int)p.Agg;
-            Controls.Add(_agg);
+            Body.Controls.Add(_agg);
 
-            Controls.Add(new Label
+            Body.Controls.Add(new Label
             {
                 Text = "透视表会读取首行表头，按行字段分组；设置列字段后生成交叉汇总，否则只显示单列汇总。修改源数据后点「刷新透视表」即可重算。",
                 Location = new Point(18, 164),
@@ -75,7 +74,7 @@ namespace NovaOffice.UI
 
             var ok = new Button { Text = "确定", Location = new Point(286, 300), Size = new Size(86, 32), DialogResult = DialogResult.OK };
             var cancel = new Button { Text = "取消", Location = new Point(380, 300), Size = new Size(86, 32), DialogResult = DialogResult.Cancel };
-            Controls.Add(ok); Controls.Add(cancel);
+            Body.Controls.Add(ok); Body.Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
         }
 

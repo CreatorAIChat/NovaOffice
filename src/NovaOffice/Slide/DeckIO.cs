@@ -92,6 +92,15 @@ namespace NovaOffice.Slide
                                 if (e.CropTop > 0f) w.WriteAttributeString("cropt", e.CropTop.ToString("0.#####"));
                                 if (e.CropRight > 0f) w.WriteAttributeString("cropr", e.CropRight.ToString("0.#####"));
                                 if (e.CropBottom > 0f) w.WriteAttributeString("cropb", e.CropBottom.ToString("0.#####"));
+                                if (e.FlipH) w.WriteAttributeString("fliph", "1");
+                                if (e.FlipV) w.WriteAttributeString("flipv", "1");
+                                if (e.Brightness != 0) w.WriteAttributeString("bright", e.Brightness.ToString());
+                                if (e.Contrast != 0) w.WriteAttributeString("contrast", e.Contrast.ToString());
+                                if (e.Transparency != 0) w.WriteAttributeString("trans", e.Transparency.ToString());
+                                if (e.Grayscale) w.WriteAttributeString("gray", "1");
+                                if (e.BorderWidth > 0) w.WriteAttributeString("borderw", e.BorderWidth.ToString());
+                                if (e.BorderWidth > 0) w.WriteAttributeString("bordercolor", Theme.Hex(e.BorderColor));
+                                if (e.Shadow) w.WriteAttributeString("shadow", "1");
                             }
                             if (e.Kind == ShKind.Table)
                             {
@@ -301,6 +310,16 @@ namespace NovaOffice.Slide
                         shape.CropTop = Math.Max(0f, Math.Min(0.48f, ParseF(se.GetAttribute("cropt"), 0f)));
                         shape.CropRight = Math.Max(0f, Math.Min(0.48f, ParseF(se.GetAttribute("cropr"), 0f)));
                         shape.CropBottom = Math.Max(0f, Math.Min(0.48f, ParseF(se.GetAttribute("cropb"), 0f)));
+                        shape.FlipH = se.GetAttribute("fliph") == "1";
+                        shape.FlipV = se.GetAttribute("flipv") == "1";
+                        int ib, ic, it, ibw;
+                        if (int.TryParse(se.GetAttribute("bright"), out ib)) shape.Brightness = Math.Max(-100, Math.Min(100, ib));
+                        if (int.TryParse(se.GetAttribute("contrast"), out ic)) shape.Contrast = Math.Max(-100, Math.Min(100, ic));
+                        if (int.TryParse(se.GetAttribute("trans"), out it)) shape.Transparency = Math.Max(0, Math.Min(100, it));
+                        shape.Grayscale = se.GetAttribute("gray") == "1";
+                        if (int.TryParse(se.GetAttribute("borderw"), out ibw)) shape.BorderWidth = Math.Max(0, Math.Min(12, ibw));
+                        shape.BorderColor = Theme.FromHex(se.GetAttribute("bordercolor"), Color.White);
+                        shape.Shadow = se.GetAttribute("shadow") == "1";
                     }
                     page.Elements.Add(shape);
                 }

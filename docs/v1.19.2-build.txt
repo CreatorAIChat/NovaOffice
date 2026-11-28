@@ -1,0 +1,38 @@
+MSBuild : C:\Program Files\Microsoft Visual Studio\18\Professional\MSBuild\Current\Bin\MSBuild.exe
+Project : E:\NovaOffice\src\NovaOffice\NovaOffice.csproj
+Config  : Release
+=== Build AnyCPU ===
+
+E:\NovaOffice\src\NovaOffice\Mail\SmtpForm.cs(88,33): warning CS0108: “SmtpForm.Load()”隐藏继承的成员“Form.Load”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Notes\NotesEditor.cs(310,22): warning CS0108: “NotesEditor.TextChanged(object, EventArgs)”隐藏继承的成员“UserControl.TextChanged”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Notes\NotesEditor.cs(339,22): warning CS0108: “NotesEditor.Capture()”隐藏继承的成员“Control.Capture”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Mail\MailEditor.cs(314,22): warning CS0108: “MailEditor.Capture()”隐藏继承的成员“Control.Capture”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\UI\SmartArtForm.cs(17,32): warning CS0108: “SmartArtForm.Layout”隐藏继承的成员“Control.Layout”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\UI\DocStyleForm.cs(23,22): warning CS0414: 字段“DocStyleForm._loading”已被赋值，但从未使用过它的值 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+  NovaOffice -> E:\NovaOffice\bin\NovaOffice.exe
+=== Build x86 ===
+
+E:\NovaOffice\src\NovaOffice\Mail\SmtpForm.cs(88,33): warning CS0108: “SmtpForm.Load()”隐藏继承的成员“Form.Load”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Mail\MailEditor.cs(314,22): warning CS0108: “MailEditor.Capture()”隐藏继承的成员“Control.Capture”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Notes\NotesEditor.cs(310,22): warning CS0108: “NotesEditor.TextChanged(object, EventArgs)”隐藏继承的成员“UserControl.TextChanged”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Notes\NotesEditor.cs(339,22): warning CS0108: “NotesEditor.Capture()”隐藏继承的成员“Control.Capture”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\UI\SmartArtForm.cs(17,32): warning CS0108: “SmartArtForm.Layout”隐藏继承的成员“Control.Layout”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\UI\DocStyleForm.cs(23,22): warning CS0414: 字段“DocStyleForm._loading”已被赋值，但从未使用过它的值 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+  NovaOffice -> E:\NovaOffice\bin\x86\NovaOffice.exe
+=== Build x64 ===
+
+E:\NovaOffice\src\NovaOffice\Mail\MailEditor.cs(314,22): warning CS0108: “MailEditor.Capture()”隐藏继承的成员“Control.Capture”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Notes\NotesEditor.cs(310,22): warning CS0108: “NotesEditor.TextChanged(object, EventArgs)”隐藏继承的成员“UserControl.TextChanged”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Notes\NotesEditor.cs(339,22): warning CS0108: “NotesEditor.Capture()”隐藏继承的成员“Control.Capture”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\Mail\SmtpForm.cs(88,33): warning CS0108: “SmtpForm.Load()”隐藏继承的成员“Form.Load”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\UI\SmartArtForm.cs(17,32): warning CS0108: “SmartArtForm.Layout”隐藏继承的成员“Control.Layout”。如果是有意隐藏，请使用关键字 new。 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+E:\NovaOffice\src\NovaOffice\UI\DocStyleForm.cs(23,22): warning CS0414: 字段“DocStyleForm._loading”已被赋值，但从未使用过它的值 [E:\NovaOffice\src\NovaOffice\NovaOffice.csproj]
+  NovaOffice -> E:\NovaOffice\bin\x64\NovaOffice.exe
+
+安装器已生成：E:\NovaOffice\dist\NOVA_OFFICE_Setup.exe (0.74 MB)
+x86 与 x64 程序包均已内嵌；安装器本身为 x86，可在 32/64 位 Windows 运行。
+
+AnyCPU：E:\NovaOffice\bin\NovaOffice.exe  (814.5 KB)
+x86   ：E:\NovaOffice\bin\x86\NovaOffice.exe  (814.5 KB)
+x64   ：E:\NovaOffice\bin\x64\NovaOffice.exe  (814 KB)
+直接双击 bin\NovaOffice.exe 运行；安装器位于 dist\NOVA_OFFICE_Setup.exe。

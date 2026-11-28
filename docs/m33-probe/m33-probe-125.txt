@@ -1,0 +1,9 @@
+m33-about-125 1150x812
+m33-check-about-125 PASS
+m33-template-125 1550x988
+m33-check-template-125 PASS
+m33-ai-125 1120x760
+m33-check-ai-125 PASS
+m33-palette-125 825x608
+m33-check-palette-125 PASS
+

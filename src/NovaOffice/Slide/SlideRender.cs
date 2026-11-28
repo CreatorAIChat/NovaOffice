@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Runtime.CompilerServices;
 using NovaOffice.Core;
 
 namespace NovaOffice.Slide
@@ -11,6 +12,44 @@ namespace NovaOffice.Slide
     /// <summary>幻灯片对象绘制（画布、缩略图、放映共用）。</summary>
     public static class SlideRender
     {
+        private static readonly ConditionalWeakTable<byte[], Image> _imageCache = new ConditionalWeakTable<byte[], Image>();
+        private static readonly ConditionalWeakTable<byte[], Dictionary<string, Image>> _effectCache =
+            new ConditionalWeakTable<byte[], Dictionary<string, Image>>();
+
+        /// <summary>按图片字节数组缓存解码结果，拖动/缩放时不再逐帧解码 PNG/JPG。</summary>
+        public static Image GetCachedImage(byte[] data)
+        {
+            if (data == null || data.Length == 0) return null;
+            return _imageCache.GetValue(data, DecodeImage);
+        }
+
+        /// <summary>按字节数组 + 效果参数缓存像素效果图，滑动参数时也不会逐帧重新调色。</summary>
+        private static Image GetEffectImage(byte[] data, ShEle e)
+        {
+            var baseImg = GetCachedImage(data);
+            if (baseImg == null) return null;
+            string key = e.Brightness + "|" + e.Contrast + "|" + e.Transparency + "|" + (e.Grayscale ? 1 : 0);
+            var map = _effectCache.GetValue(data, delegate(byte[] d) { return new Dictionary<string, Image>(); });
+            var hit = map.ContainsKey(key) ? map[key] : null;
+            if (hit != null) return hit;
+            var made = ImageEffects.Apply(baseImg, e.Brightness, e.Contrast, e.Transparency, e.Grayscale);
+            if (made == baseImg) return baseImg;
+            if (map.Count >= 6)
+            {
+                foreach (var v in map.Values) if (!ReferenceEquals(v, baseImg)) v.Dispose();
+                map.Clear();
+            }
+            map[key] = made;
+            return made;
+        }
+
+        private static Image DecodeImage(byte[] data)
+        {
+            using (var ms = new System.IO.MemoryStream(data))
+            using (var src = Image.FromStream(ms, true, true))
+                return new Bitmap(src);
+        }
+
         public static void PaintSlide(Graphics g, SlidePage page, RectangleF target)
         {
             PaintSlide(g, page, target, null, -1, 1f, AnimEffect.None);
@@ -136,9 +175,16 @@ namespace NovaOffice.Slide
                     {
                         try
                         {
-                            using (var ms = new System.IO.MemoryStream(e.ImageData))
-                            using (var img = Image.FromStream(ms, true, true))
+                            var img = ImageEffects.HasPixelEffects(e.Brightness, e.Contrast, e.Transparency, e.Grayscale)
+                                ? GetEffectImage(e.ImageData, e) : GetCachedImage(e.ImageData);
+                            if (img != null)
                             {
+                                if (e.Shadow)
+                                {
+                                    float so = Math.Max(2f, 7f * scale);
+                                    using (var sb = new SolidBrush(Color.FromArgb(46, 8, 12, 18)))
+                                        g.FillRectangle(sb, r.X + so, r.Y + so, r.Width, r.Height);
+                                }
                                 float cl = CropVal(e.CropLeft), ct = CropVal(e.CropTop);
                                 float cr = CropVal(e.CropRight), cb = CropVal(e.CropBottom);
                                 if (cl + cr > 0.96f) { float k = 0.96f / (cl + cr); cl *= k; cr *= k; }
@@ -146,7 +192,26 @@ namespace NovaOffice.Slide
                                 float sx = img.Width * cl, sy = img.Height * ct;
                                 float sw = Math.Max(1f, img.Width * (1f - cl - cr));
                                 float sh = Math.Max(1f, img.Height * (1f - ct - cb));
+                                var state = g.Save();
+                                if (e.FlipH || e.FlipV)
+                                {
+                                    float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
+                                    g.TranslateTransform(cx, cy);
+                                    g.ScaleTransform(e.FlipH ? -1f : 1f, e.FlipV ? -1f : 1f);
+                                    g.TranslateTransform(-cx, -cy);
+                                }
                                 g.DrawImage(img, Rectangle.Round(r), sx, sy, sw, sh, GraphicsUnit.Pixel);
+                                g.Restore(state);
+                                if (e.BorderWidth > 0)
+                                {
+                                    float bw = Math.Max(1f, e.BorderWidth * scale * 0.75f);
+                                    var bc = e.BorderColor.A == 0 ? Color.White : e.BorderColor;
+                                    using (var pen = new Pen(bc, bw))
+                                    {
+                                        pen.Alignment = PenAlignment.Inset;
+                                        g.DrawRectangle(pen, r.X, r.Y, Math.Max(1, r.Width - 1), Math.Max(1, r.Height - 1));
+                                    }
+                                }
                             }
                         }
                         catch

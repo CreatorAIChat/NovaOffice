@@ -6,61 +6,42 @@ using NovaOffice.Core;
 namespace NovaOffice.UI
 {
     /// <summary>页眉 / 页脚 / 页码设置。页眉页脚会随 DOCX、打印与 PDF 一起保存。</summary>
-    public class PageChromeForm : Form
+    public class PageChromeForm : NovaDialogForm
     {
         private readonly TextBox _header;
         private readonly TextBox _footer;
         private readonly CheckBox _pageNumbers;
 
         private PageChromeForm(string header, string footer, bool pageNumbers)
+            : base("页眉 / 页脚 / 页码", new Size(540, 310))
         {
             Text = "页眉 / 页脚 / 页码";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ShowInTaskbar = false;
-            ClientSize = new Size(540, 356);
-            BackColor = Color.FromArgb(248, 250, 252);
+            BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var head = new Panel { Dock = DockStyle.Top, Height = 46, BackColor = Theme.Ink };
-            Controls.Add(head);
-            head.Controls.Add(new Label
-            {
-                Text = "NOVA  ·  页眉 / 页脚 / 页码",
-                ForeColor = Color.White,
-                BackColor = Color.Transparent,
-                Font = UiScale.UiFont(10.5f, FontStyle.Bold),
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(16, 0, 0, 0)
-            });
+            Body.Controls.Add(LabelAt("页眉（显示在每页顶部）", 20, 14));
+            _header = BoxAt(header, 20, 36, 500, 72);
+            Body.Controls.Add(_header);
 
-            Controls.Add(LabelAt("页眉（显示在每页顶部）", 20, 60));
-            _header = BoxAt(header, 20, 82, 500, 72);
-            Controls.Add(_header);
-
-            Controls.Add(LabelAt("页脚（显示在每页底部）", 20, 164));
-            _footer = BoxAt(footer, 20, 186, 500, 72);
-            Controls.Add(_footer);
+            Body.Controls.Add(LabelAt("页脚（显示在每页底部）", 20, 118));
+            _footer = BoxAt(footer, 20, 140, 500, 72);
+            Body.Controls.Add(_footer);
 
             _pageNumbers = new CheckBox
             {
                 Text = "在页脚右侧显示页码：第 X / Y 页",
                 Checked = pageNumbers,
-                Location = new Point(22, 266),
+                Location = new Point(22, 220),
                 Size = new Size(400, 24),
                 ForeColor = Theme.Text
             };
-            Controls.Add(_pageNumbers);
+            Body.Controls.Add(_pageNumbers);
 
-            Controls.Add(new Label
+            Body.Controls.Add(new Label
             {
                 Text = "提示：可在页眉/页脚中使用 {page}、{pages} 占位符；留空则不写入。",
                 ForeColor = Theme.Muted,
-                Location = new Point(22, 292),
+                Location = new Point(22, 246),
                 Size = new Size(496, 20),
                 Font = UiScale.UiFont(8.5f)
             });
@@ -69,20 +50,18 @@ namespace NovaOffice.UI
             {
                 Text = Lang.S("确定"),
                 DialogResult = DialogResult.OK,
-                Location = new Point(356, 316),
-                Size = new Size(76, 30),
-                FlatStyle = FlatStyle.System
+                Location = new Point(356, 270),
+                Size = new Size(76, 30)
             };
             var cancel = new Button
             {
                 Text = Lang.S("取消"),
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(440, 316),
-                Size = new Size(76, 30),
-                FlatStyle = FlatStyle.System
+                Location = new Point(440, 270),
+                Size = new Size(76, 30)
             };
-            Controls.Add(ok);
-            Controls.Add(cancel);
+            Body.Controls.Add(ok);
+            Body.Controls.Add(cancel);
             AcceptButton = ok;
             CancelButton = cancel;
         }

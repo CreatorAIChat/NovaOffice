@@ -65,6 +65,11 @@ namespace NovaOffice.Slide
         public readonly List<float> TableRowHeights = new List<float>();
         public Color TableHeaderFill = Color.FromArgb(240, 243, 247);
         public float CropLeft, CropTop, CropRight, CropBottom;
+        public bool FlipH, FlipV;
+        public int Brightness, Contrast, Transparency;
+        public bool Grayscale, Shadow;
+        public int BorderWidth;
+        public Color BorderColor = Color.White;
         public string Placeholder = "";
 
         public string TableCell(int row, int col)
@@ -106,6 +111,9 @@ namespace NovaOffice.Slide
                 ChartKind = ChartKind, ChartTitle = ChartTitle, ChartSeriesName = ChartSeriesName, ChartLegend = ChartLegend,
                 SmartLayout = SmartLayout, SmartAccent = SmartAccent, Placeholder = Placeholder,
                 CropLeft = CropLeft, CropTop = CropTop, CropRight = CropRight, CropBottom = CropBottom,
+                FlipH = FlipH, FlipV = FlipV,
+                Brightness = Brightness, Contrast = Contrast, Transparency = Transparency,
+                Grayscale = Grayscale, Shadow = Shadow, BorderWidth = BorderWidth, BorderColor = BorderColor,
                 TableRows = TableRows, TableCols = TableCols, TableHeaderFill = TableHeaderFill
             };
             e.ChartCats.AddRange(ChartCats);

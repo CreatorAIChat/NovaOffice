@@ -41,16 +41,37 @@ namespace NovaOffice.UI
     {
         public static int TabH { get { return UiScale.I(34); } }
         public static int BarH { get { return UiScale.I(66); } }
+        private static int CompactH { get { return UiScale.I(42); } }
         // 按钮宽度随缩放增大，但设上限，保证 140%–150% 时整条 Ribbon 仍不横向溢出。
-        private static int ItemW { get { return Math.Min(68, UiScale.I(62)); } }
+        private static int ItemW
+        {
+            get
+            {
+                // 100% 下收紧单行按钮，减少两字标签占用过宽；125%/150% 保持原宽度以容纳四字标签。
+                if (UiScale.Factor <= 1.001f) return Math.Min(52, UiScale.I(52));
+                return Math.Min(70, UiScale.I(62));
+            }
+        }
+        private static Font MeasureFont()
+        {
+            return UiScale.UiFont(Math.Min(8.5f, 11.0f / UiScale.Factor));
+        }
+        private Font LabelFont()
+        {
+            float cap = _rows > 1 ? 9.8f : 11.0f;
+            return UiScale.UiFont(Math.Min(8.5f, cap / UiScale.Factor));
+        }
 
         private List<string> _tabs = new List<string>();
         private List<RibbonItem> _items = new List<RibbonItem>();
         private readonly List<ItemHit> _itemHits = new List<ItemHit>();
         private readonly List<TabHit> _tabHits = new List<TabHit>();
         private int _active = 0;
+        private int _rows = 1;
         private int _hoverItem = -1;
         private int _hoverTab = -1;
+
+        public int Rows { get { return _rows; } }
 
         public event Action<string> Command;
         public event Action<int> TabSelected;
@@ -58,7 +79,7 @@ namespace NovaOffice.UI
         public Ribbon()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Height = TabH + BarH;
+            Height = TabH + (_rows == 1 ? BarH : CompactH * _rows);
             BackColor = Theme.Panel;
         }
 
@@ -66,7 +87,7 @@ namespace NovaOffice.UI
 
         public void SyncScale()
         {
-            Height = TabH + BarH;
+            Height = TabH + (_rows == 1 ? BarH : CompactH * _rows);
             Invalidate();
         }
 
@@ -75,6 +96,25 @@ namespace NovaOffice.UI
             _tabs = tabs ?? new List<string>();
             _items = items ?? new List<RibbonItem>();
             if (_active >= _tabs.Count) _active = Math.Max(0, _tabs.Count - 1);
+
+            // 密集标签页改为双行排布，避免按钮越出右边界或四字标签被挤压。
+            _rows = 1;
+            int width = Width > 200 ? Width : 0;
+            if (width > 0 && _items.Count > 0)
+            {
+                int maxLabel = 0;
+                foreach (var it in _items)
+                    maxLabel = Math.Max(maxLabel, TextRenderer.MeasureText(it.Label, MeasureFont()).Width);
+                int minSlot = Math.Max(UiScale.I(30), maxLabel + 2);
+                int groups = 0;
+                string last = null;
+                foreach (var it in _items)
+                    if (it.Group != last) { groups++; last = it.Group; }
+                int need = UiScale.I(12) + _items.Count * minSlot + Math.Max(0, groups - 1) * (UiScale.I(19));
+                if (need > width) _rows = 2;
+            }
+
+            Height = TabH + (_rows == 1 ? BarH : CompactH * _rows);
             Invalidate();
         }
 
@@ -137,56 +177,117 @@ namespace NovaOffice.UI
             }
 
             // ---- Items ----
-            if (_tabs.Count > 0)
+            if (_tabs.Count > 0 && _items.Count > 0)
             {
-                int ix = UiScale.I(12);
-                string lastGroup = null;
-                bool firstGroup = true;
-                foreach (var it in _items)
+                int rows = _rows < 1 ? 1 : _rows;
+                int perRow = (_items.Count + rows - 1) / rows;
+                int startX = UiScale.I(12);
+                Font labelFont = LabelFont();
+                bool compact = rows > 1;
+                int rowH = compact ? CompactH : BarH;
+
+                for (int row = 0; row < rows; row++)
                 {
-                    if (it.Group != lastGroup)
-                    {
-                        if (!firstGroup)
+                    int from = row * perRow;
+                    int to = Math.Min(_items.Count, from + perRow);
+                    int count = to - from;
+                    if (count <= 0) continue;
+
+                    int gapCost = 0;
+                    string lastGroup = null;
+                    if (!compact)
+                        for (int i = from; i < to; i++)
                         {
-                            ix += UiScale.I(9);
-                            using (var pen = new Pen(Theme.Line))
-                                g.DrawLine(pen, ix, TabH + UiScale.I(10), ix, Height - UiScale.I(12));
-                            ix += UiScale.I(10);
+                            if (_items[i].Group != lastGroup) { gapCost += UiScale.I(9) + UiScale.I(10); lastGroup = _items[i].Group; }
                         }
-                        lastGroup = it.Group;
-                        firstGroup = false;
+                    int available = Width - startX - gapCost - UiScale.I(12);
+                    int maxSlot = compact ? UiScale.I(96) : ItemW;
+                    int baseW = Math.Max(UiScale.I(30), Math.Min(maxSlot, available / count));
+                    int[] widths = new int[count];
+                    for (int i = 0; i < count; i++) widths[i] = baseW;
+                    int remaining = Math.Max(0, available - baseW * count);
+                    for (int i = 0; i < count; i++)
+                    {
+                        int measured = TextRenderer.MeasureText(_items[from + i].Label, labelFont).Width;
+                        int needed = compact ? UiScale.I(14) + UiScale.I(4) + measured + UiScale.I(6) : measured + UiScale.I(8);
+                        int desired = Math.Min(compact ? UiScale.I(112) : UiScale.I(112), Math.Max(baseW, needed));
+                        if (desired > baseW && remaining > 0)
+                        {
+                            int add = Math.Min(desired - baseW, remaining);
+                            widths[i] = baseW + add;
+                            remaining -= add;
+                        }
                     }
 
-                    var rect = new Rectangle(ix, TabH + UiScale.I(3), ItemW, BarH - UiScale.I(8));
-                    _itemHits.Add(new ItemHit { Rect = rect, Item = it });
+                    int ix = startX;
+                    string prevGroup = null;
+                    bool firstGroup = true;
+                    for (int i = 0; i < count; i++)
+                    {
+                        var it = _items[from + i];
+                        if (!compact && it.Group != prevGroup)
+                        {
+                            if (!firstGroup)
+                            {
+                                ix += UiScale.I(9);
+                                using (var pen = new Pen(Theme.Line))
+                                    g.DrawLine(pen, ix, TabH + row * rowH + UiScale.I(10), ix, TabH + row * rowH + rowH - UiScale.I(8));
+                                ix += UiScale.I(10);
+                            }
+                            prevGroup = it.Group;
+                            firstGroup = false;
+                        }
 
-                    bool hot = _hoverItem >= 0 && _hoverItem < _itemHits.Count && _itemHits[_hoverItem].Item == it;
-                    bool checkedOn = it.Toggle && it.Checked;
-                    if (hot && it.Enabled)
-                        Theme.FillRound(g, new RectangleF(rect.X + 1, rect.Y, rect.Width - 2, rect.Height), UiScale.I(6), Theme.Hover);
-                    else if (checkedOn)
-                        Theme.FillRound(g, new RectangleF(rect.X + 1, rect.Y, rect.Width - 2, rect.Height), UiScale.I(6), Theme.AccentSoft);
+                        int iw = widths[i];
+                        var rect = new Rectangle(ix, TabH + row * rowH + UiScale.I(3), iw, rowH - UiScale.I(8));
+                        _itemHits.Add(new ItemHit { Rect = rect, Item = it });
 
-                    Color iconColor = !it.Enabled ? Color.FromArgb(90, Theme.Muted) : (checkedOn ? Theme.AccentDark : Theme.Ink);
-                    int icon = UiScale.I(22);
-                    var iconRect = new RectangleF(rect.X + (rect.Width - icon) / 2f, rect.Y + UiScale.I(7), icon, icon);
-                    Icons.Draw(g, it.Icon, iconRect, iconColor);
+                        bool hot = _hoverItem >= 0 && _hoverItem < _itemHits.Count && _itemHits[_hoverItem].Item == it;
+                        bool checkedOn = it.Toggle && it.Checked;
+                        if (hot && it.Enabled)
+                            Theme.FillRound(g, new RectangleF(rect.X + 1, rect.Y, rect.Width - 2, rect.Height), UiScale.I(6), Theme.Hover);
+                        else if (checkedOn)
+                            Theme.FillRound(g, new RectangleF(rect.X + 1, rect.Y, rect.Width - 2, rect.Height), UiScale.I(6), Theme.AccentSoft);
 
-                    Color textColor = !it.Enabled ? Color.FromArgb(120, Theme.Muted) : (checkedOn ? Theme.AccentDark : Theme.Text);
-                    Theme.UiText(g, it.Label, UiScale.UiFont(8.5f), textColor,
-                        new Rectangle(rect.X, rect.Y + UiScale.I(32), rect.Width, UiScale.I(24)),
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.EndEllipsis);
+                        Color iconColor = !it.Enabled ? Color.FromArgb(90, Theme.Muted) : (checkedOn ? Theme.AccentDark : Theme.Ink);
+                        Color textColor = !it.Enabled ? Color.FromArgb(120, Theme.Muted) : (checkedOn ? Theme.AccentDark : Theme.Text);
 
-                    ix += ItemW;
+                        if (compact)
+                        {
+                            int icon = UiScale.I(14);
+                            int labelW = TextRenderer.MeasureText(it.Label, labelFont).Width;
+                            int total = icon + UiScale.I(4) + labelW;
+                            int left = rect.X + Math.Max(UiScale.I(3), (rect.Width - total) / 2);
+                            Icons.Draw(g, it.Icon, new RectangleF(left, rect.Y + (rect.Height - icon) / 2f, icon, icon), iconColor);
+                            Theme.UiText(g, it.Label, labelFont, textColor,
+                                new Rectangle(left + icon + UiScale.I(4), rect.Y, Math.Min(labelW + 1, rect.Right - left - icon - UiScale.I(4)), rect.Height),
+                                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                        }
+                        else
+                        {
+                            int icon = UiScale.I(22);
+                            var iconRect = new RectangleF(rect.X + (rect.Width - icon) / 2f, rect.Y + UiScale.I(7), icon, icon);
+                            Icons.Draw(g, it.Icon, iconRect, iconColor);
+                            Theme.UiText(g, it.Label, labelFont, textColor,
+                                new Rectangle(rect.X, rect.Y + UiScale.I(32), rect.Width, UiScale.I(24)),
+                                TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.EndEllipsis);
+                        }
+
+                        ix += iw;
+                    }
                 }
             }
 
-            int mark = Width - UiScale.I(26);
-            using (var b = new SolidBrush(Theme.Ink))
-                g.FillRectangle(b, mark, TabH - UiScale.I(18), UiScale.I(12), UiScale.I(2));
-            Theme.UiText(g, "NOVA", UiScale.NumFont(8f, FontStyle.Bold), Theme.Muted,
-                new Rectangle(Width - UiScale.I(76), TabH - UiScale.I(26), UiScale.I(50), UiScale.I(16)),
-                TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+            bool brandFits = _rows == 1 && (_itemHits.Count == 0 || _itemHits[_itemHits.Count - 1].Rect.Right <= Width - UiScale.I(96));
+            if (brandFits)
+            {
+                int mark = Width - UiScale.I(26);
+                using (var b = new SolidBrush(Theme.Ink))
+                    g.FillRectangle(b, mark, TabH - UiScale.I(18), UiScale.I(12), UiScale.I(2));
+                Theme.UiText(g, "NOVA", UiScale.NumFont(8f, FontStyle.Bold), Theme.Muted,
+                    new Rectangle(Width - UiScale.I(76), TabH - UiScale.I(26), UiScale.I(50), UiScale.I(16)),
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+            }
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -252,3 +353,7 @@ namespace NovaOffice.UI
         }
     }
 }
+
+
+
+

@@ -5,6 +5,7 @@ using System.IO;
 using System.Net.Mail;
 using System.Text;
 using System.Windows.Forms;
+using MessageBox = NovaOffice.UI.NovaMessageBox;
 using NovaOffice.Core;
 using NovaOffice.UI;
 
@@ -360,3 +361,5 @@ namespace NovaOffice.Mail
         }
     }
 }
+
+

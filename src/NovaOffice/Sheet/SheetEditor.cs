@@ -6,6 +6,7 @@ using System.Drawing.Text;
 using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
+using MessageBox = NovaOffice.UI.NovaMessageBox;
 using NovaOffice.Core;
 
 namespace NovaOffice.Sheet
@@ -2413,6 +2414,8 @@ namespace NovaOffice.Sheet
         }
     }
 }
+
+
 
 
 

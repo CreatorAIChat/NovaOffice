@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Forms;
 using NovaOffice.Core;
@@ -37,6 +38,9 @@ namespace NovaOffice.Slide
         private PointF _dragStart;
         private RectangleF _dragOrig;
         private byte[] _dragSnapshot;
+        private int _dragPage;
+        private int _hoverHandle = -1;
+        private float _guideX = float.NaN, _guideY = float.NaN;
 
         public SlideEditor()
         {
@@ -233,6 +237,26 @@ namespace NovaOffice.Slide
             if (_editing < 0 && _sel >= 0 && _sel < _deck.Current.Elements.Count)
                 PaintSelection(g, _deck.Current.Elements[_sel]);
 
+            if (_dragMode == 1 && (!float.IsNaN(_guideX) || !float.IsNaN(_guideY)))
+            {
+                var c = g.Clip;
+                g.SetClip(sr);
+                using (var p = new Pen(Color.FromArgb(235, Theme.Accent), 1f) { DashStyle = DashStyle.Dash })
+                {
+                    if (!float.IsNaN(_guideX))
+                    {
+                        float gx = _origin.X + _guideX * _scale;
+                        g.DrawLine(p, gx, sr.Top, gx, sr.Bottom);
+                    }
+                    if (!float.IsNaN(_guideY))
+                    {
+                        float gy = _origin.Y + _guideY * _scale;
+                        g.DrawLine(p, sr.Left, gy, sr.Right, gy);
+                    }
+                }
+                g.Clip = c;
+            }
+
             if (_sel >= 0 && _editing < 0)
             {
                 var el = _deck.Current.Elements[_sel];
@@ -303,16 +327,19 @@ namespace NovaOffice.Slide
             using (var p = new Pen(Theme.Accent, 1.4f) { DashStyle = DashStyle.Dash })
                 g.DrawRectangle(p, r.X, r.Y, r.Width, r.Height);
 
-            foreach (var h in HandleRects(r))
+            var handles = HandleRects(r);
+            for (int i = 0; i < handles.Length; i++)
             {
-                using (var b = new SolidBrush(Color.White)) g.FillRectangle(b, h);
-                using (var p = new Pen(Theme.AccentDark, 1f)) g.DrawRectangle(p, h.X, h.Y, h.Width, h.Height);
+                var h = handles[i];
+                using (var b = new SolidBrush(i == _hoverHandle ? Theme.Accent : Color.White)) g.FillRectangle(b, h);
+                using (var p = new Pen(i == _hoverHandle ? Theme.Accent : Theme.AccentDark, i == _hoverHandle ? 2f : 1f))
+                    g.DrawRectangle(p, h.X, h.Y, h.Width, h.Height);
             }
         }
 
         private static RectangleF[] HandleRects(RectangleF r)
         {
-            const float s = 7f;
+            const float s = 9f;
             float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
             var pts = new PointF[]
             {
@@ -366,8 +393,19 @@ namespace NovaOffice.Slide
             var r = ScreenRect(_deck.Current.Elements[_sel]);
             var hs = HandleRects(r);
             for (int i = 0; i < 8; i++)
-                if (RectangleF.Inflate(hs[i], 3, 3).Contains(p)) return i;
+                if (RectangleF.Inflate(hs[i], 5, 5).Contains(p)) return i;
             return -1;
+        }
+
+        private static Cursor HandleCursor(int handle)
+        {
+            switch (handle)
+            {
+                case 0: case 7: return Cursors.SizeNWSE;
+                case 2: case 5: return Cursors.SizeNESW;
+                case 1: case 6: return Cursors.SizeNS;
+                default: return Cursors.SizeWE;
+            }
         }
 
         // ---------------- 鼠标 ----------------
@@ -397,24 +435,42 @@ namespace NovaOffice.Slide
             if (e.Y > SlideRect.Bottom + 2 || e.Y < SlideRect.Top - 2) return;
 
             PointF p = ToSlide(e.Location);
+            // 先判断选中对象的缩放柄：柄有一半在对象外，必须先于命中检测，否则外侧点击会误取消选择
+            if (_sel >= 0 && _sel < _deck.Current.Elements.Count)
+            {
+                int hh = HandleHit(e.Location);
+                if (hh >= 0)
+                {
+                    BeginDrag(_sel, p, hh);
+                    return;
+                }
+            }
+
             int hit = HitShape(p);
             if (hit < 0)
             {
-                if (_sel >= 0) { _sel = -1; Invalidate(); RaiseState(); }
+                if (_sel >= 0) { _sel = -1; _hoverHandle = -1; Cursor = Cursors.Default; Invalidate(); RaiseState(); }
                 return;
             }
 
             if (_editing >= 0 && _editing != hit) CloseEditor(true);
-            _sel = hit;
-            var el = _deck.Current.Elements[hit];
+            BeginDrag(hit, p, -1);
+        }
+
+        private void BeginDrag(int index, PointF p, int handle)
+        {
+            _sel = index;
+            _hoverHandle = -1;
+            var el = _deck.Current.Elements[index];
             _dragOrig = new RectangleF(el.X, el.Y, el.W, el.H);
             _dragStart = p;
             _dragSnapshot = DeckIO.ToBytes(_deck);
-
-            int handle = HandleHit(e.Location);
+            _dragPage = _deck.Active;
             _dragMode = handle >= 0 ? 2 : 1;
             _dragHandle = handle;
-
+            _guideX = float.NaN;
+            _guideY = float.NaN;
+            Cursor = handle >= 0 ? HandleCursor(handle) : Cursors.SizeAll;
             Invalidate();
             RaiseState();
         }
@@ -435,7 +491,22 @@ namespace NovaOffice.Slide
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            if (_dragMode == 0) return;
+            if (_dragMode == 0)
+            {
+                UpdateGeometry();
+                int hh = _sel >= 0 && _sel < _deck.Current.Elements.Count ? HandleHit(e.Location) : -1;
+                Cursor want;
+                if (hh >= 0) want = HandleCursor(hh);
+                else want = HitShape(ToSlide(e.Location)) >= 0 ? Cursors.SizeAll : Cursors.Default;
+                if (hh != _hoverHandle || Cursor != want)
+                {
+                    _hoverHandle = hh;
+                    Cursor = want;
+                    Invalidate();
+                }
+                return;
+            }
+            if (_sel < 0 || _sel >= _deck.Current.Elements.Count) { _dragMode = 0; return; }
             UpdateGeometry();
             PointF p = ToSlide(e.Location);
             var el = _deck.Current.Elements[_sel];
@@ -446,6 +517,8 @@ namespace NovaOffice.Slide
                 float x = _dragOrig.X + dx, y = _dragOrig.Y + dy;
                 x = Math.Max(0, Math.Min(Deck.SlideW - el.W, x));
                 y = Math.Max(0, Math.Min(Deck.SlideH - el.H, y));
+                if ((ModifierKeys & Keys.Alt) == 0) SnapMove(el, ref x, ref y);
+                else { _guideX = float.NaN; _guideY = float.NaN; }
                 el.X = x;
                 el.Y = y;
             }
@@ -457,6 +530,10 @@ namespace NovaOffice.Slide
                 if (_dragHandle == 0 || _dragHandle == 1 || _dragHandle == 2) t += dy;
                 if (_dragHandle == 5 || _dragHandle == 6 || _dragHandle == 7) b += dy;
 
+                if (el.Kind == ShKind.Image && (_dragHandle == 0 || _dragHandle == 2 || _dragHandle == 5 || _dragHandle == 7))
+                    KeepImageAspect(ref l, ref t, ref r, ref b, _dragHandle,
+                        _dragOrig.Width / Math.Max(1f, _dragOrig.Height), dx, dy);
+
                 var nr = Normalized(new RectangleF(l, t, r - l, b - t));
                 nr.X = Math.Max(0, Math.Min(Deck.SlideW - 8, nr.X));
                 nr.Y = Math.Max(0, Math.Min(Deck.SlideH - 8, nr.Y));
@@ -466,10 +543,87 @@ namespace NovaOffice.Slide
                 el.Y = nr.Y;
                 el.W = Math.Max(8, nr.Width);
                 el.H = Math.Max(el.Kind == ShKind.Line ? 0 : 8, nr.Height);
+                _guideX = float.NaN;
+                _guideY = float.NaN;
             }
 
             _dirty = true;
             Invalidate();
+        }
+
+        private void SnapMove(ShEle el, ref float x, ref float y)
+        {
+            _guideX = float.NaN;
+            _guideY = float.NaN;
+            float bestX = 7f, bestY = 7f;
+            ConsiderSnapX(el, x, ref bestX, ref x, 0f);
+            ConsiderSnapX(el, x, ref bestX, ref x, Deck.SlideW / 2f);
+            ConsiderSnapX(el, x, ref bestX, ref x, Deck.SlideW);
+            ConsiderSnapY(el, y, ref bestY, ref y, 0f);
+            ConsiderSnapY(el, y, ref bestY, ref y, Deck.SlideH / 2f);
+            ConsiderSnapY(el, y, ref bestY, ref y, Deck.SlideH);
+            foreach (var o in _deck.Current.Elements)
+            {
+                if (o == el) continue;
+                ConsiderSnapX(el, x, ref bestX, ref x, o.X);
+                ConsiderSnapX(el, x, ref bestX, ref x, o.X + o.W / 2f);
+                ConsiderSnapX(el, x, ref bestX, ref x, o.X + o.W);
+                ConsiderSnapY(el, y, ref bestY, ref y, o.Y);
+                ConsiderSnapY(el, y, ref bestY, ref y, o.Y + o.H / 2f);
+                ConsiderSnapY(el, y, ref bestY, ref y, o.Y + o.H);
+            }
+        }
+
+        private void ConsiderSnapX(ShEle el, float x, ref float best, ref float outX, float target)
+        {
+            float lx = target, rx = target - el.W, cx = target - el.W / 2f;
+            float[] cand = { lx, rx, cx };
+            for (int i = 0; i < 3; i++)
+            {
+                float d = Math.Abs(x - cand[i]);
+                if (d < best)
+                {
+                    best = d;
+                    outX = cand[i];
+                    _guideX = target;
+                }
+            }
+        }
+
+        private void ConsiderSnapY(ShEle el, float y, ref float best, ref float outY, float target)
+        {
+            float ty = target, by = target - el.H, my = target - el.H / 2f;
+            float[] cand = { ty, by, my };
+            for (int i = 0; i < 3; i++)
+            {
+                float d = Math.Abs(y - cand[i]);
+                if (d < best)
+                {
+                    best = d;
+                    outY = cand[i];
+                    _guideY = target;
+                }
+            }
+        }
+
+        private static void KeepImageAspect(ref float l, ref float t, ref float r, ref float b, int handle,
+            float aspect, float dx, float dy)
+        {
+            if (aspect <= 0f) return;
+            if (Math.Abs(dx) >= Math.Abs(dy))
+            {
+                float w = Math.Max(8f, r - l);
+                float h = w / aspect;
+                if (handle == 0 || handle == 2) t = b - h;
+                else b = t + h;
+            }
+            else
+            {
+                float h = Math.Max(8f, b - t);
+                float w = h * aspect;
+                if (handle == 0 || handle == 5) l = r - w;
+                else r = l + w;
+            }
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
@@ -488,8 +642,23 @@ namespace NovaOffice.Slide
             _dragMode = 0;
             _dragHandle = -1;
             _dragSnapshot = null;
+            _guideX = float.NaN;
+            _guideY = float.NaN;
+            _hoverHandle = -1;
+            Cursor = Cursors.Default;
             RaiseState();
             Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (_dragMode == 0 && _hoverHandle >= 0)
+            {
+                _hoverHandle = -1;
+                Cursor = Cursors.Default;
+                Invalidate();
+            }
         }
 
         protected override void OnMouseDoubleClick(MouseEventArgs e)
@@ -534,7 +703,26 @@ namespace NovaOffice.Slide
         {
             base.OnKeyDown(e);
             if (e.KeyCode == Keys.F5) { Present(); e.Handled = true; return; }
-            if (e.KeyCode == Keys.Escape) { if (_editing >= 0) { CloseEditor(true); e.Handled = true; } return; }
+            if (e.KeyCode == Keys.Escape)
+            {
+                if (_dragMode != 0 && _dragSnapshot != null)
+                {
+                    _deck = DeckIO.FromBytes(_dragSnapshot);
+                    _deck.Active = Math.Max(0, Math.Min(_deck.Pages.Count - 1, _dragPage));
+                    if (_deck.Current.Elements.Count > 0)
+                        _sel = Math.Max(0, Math.Min(_deck.Current.Elements.Count - 1, _sel));
+                    else
+                        _sel = -1;
+                    _dragMode = 0; _dragHandle = -1; _dragSnapshot = null;
+                    _guideX = float.NaN; _guideY = float.NaN;
+                    Cursor = Cursors.Default;
+                    Invalidate(); RaiseState();
+                    e.Handled = true;
+                    return;
+                }
+                if (_editing >= 0) { CloseEditor(true); e.Handled = true; }
+                return;
+            }
 
             if (_editing >= 0) return;
 
@@ -1475,6 +1663,159 @@ namespace NovaOffice.Slide
         {
             if (float.IsNaN(v) || v < 0f) return 0f;
             return v > 0.48f ? 0.48f : v;
+        }
+
+        public bool SetSelectedImageSize(float w, float h)
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image) return false;
+            Snapshot();
+            w = Math.Max(16f, Math.Min(Deck.SlideW, w));
+            h = Math.Max(16f, Math.Min(Deck.SlideH, h));
+            float cx = el.X + el.W / 2f, cy = el.Y + el.H / 2f;
+            el.W = w; el.H = h;
+            el.X = Math.Max(0, Math.Min(Deck.SlideW - w, cx - w / 2f));
+            el.Y = Math.Max(0, Math.Min(Deck.SlideH - h, cy - h / 2f));
+            _dirty = true;
+            Invalidate(); RaiseState();
+            return true;
+        }
+
+        public bool ScaleSelectedImage(float factor)
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image || factor <= 0f) return false;
+            return SetSelectedImageSize(el.W * factor, el.H * factor);
+        }
+
+        public bool FitSelectedImageToSlide()
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image) return false;
+            if (el.W < 1f || el.H < 1f) return false;
+            float maxW = Deck.SlideW * 0.9f, maxH = Deck.SlideH * 0.82f;
+            float k = Math.Min(maxW / el.W, maxH / el.H);
+            return SetSelectedImageSize(el.W * k, el.H * k);
+        }
+
+        public bool ResetSelectedImageCrop()
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image) return false;
+            if (el.CropLeft == 0f && el.CropTop == 0f && el.CropRight == 0f && el.CropBottom == 0f) return true;
+            Snapshot();
+            el.CropLeft = el.CropTop = el.CropRight = el.CropBottom = 0f;
+            _dirty = true;
+            Invalidate(); RaiseState();
+            return true;
+        }
+
+        public bool ReplaceSelectedImage(string path)
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image || string.IsNullOrEmpty(path)) return false;
+            byte[] data;
+            try { data = File.ReadAllBytes(path); }
+            catch { return false; }
+            if (data.Length == 0) return false;
+            try { using (var probe = Image.FromFile(path)) { if (probe.Width < 1) return false; } }
+            catch { return false; }
+            string ext = Path.GetExtension(path);
+            ext = string.IsNullOrEmpty(ext) ? "png" : ext.TrimStart('.').ToLowerInvariant();
+            if (ext == "jpeg") ext = "jpg";
+            Snapshot();
+            el.ImageData = data;
+            el.ImageExt = ext;
+            el.ImageName = Path.GetFileName(path);
+            _dirty = true;
+            Invalidate(); RaiseState();
+            return true;
+        }
+
+        public bool FlipSelectedImage(bool horizontal)
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image) return false;
+            Snapshot();
+            if (horizontal) el.FlipH = !el.FlipH;
+            else el.FlipV = !el.FlipV;
+            _dirty = true;
+            Invalidate(); RaiseState();
+            return true;
+        }
+
+        public bool SetSelectedImageEffects(ImageEffectSettings settings)
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image || settings == null) return false;
+            Snapshot();
+            settings.CopyTo(el);
+            _dirty = true;
+            Invalidate(); RaiseState();
+            return true;
+        }
+
+        public bool ResetSelectedImageEffects()
+        {
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image) return false;
+            Snapshot();
+            new ImageEffectSettings().CopyTo(el);
+            _dirty = true;
+            Invalidate(); RaiseState();
+            return true;
+        }
+
+        /// <summary>把当前图片缩放并重编码为 JPEG；原图更小时不替换。</summary>
+        public bool CompressSelectedImage(int maxEdge, int quality, out int oldBytes, out int newBytes)
+        {
+            oldBytes = newBytes = 0;
+            var el = Sel;
+            if (el == null || el.Kind != ShKind.Image || el.ImageData == null) return false;
+            oldBytes = el.ImageData.Length;
+            maxEdge = Math.Max(320, Math.Min(4096, maxEdge));
+            quality = Math.Max(25, Math.Min(95, quality));
+            try
+            {
+                var src = SlideRender.GetCachedImage(el.ImageData);
+                if (src == null) return false;
+                float k = Math.Min(1f, maxEdge / (float)Math.Max(src.Width, src.Height));
+                int w = Math.Max(1, (int)Math.Round(src.Width * k));
+                int h = Math.Max(1, (int)Math.Round(src.Height * k));
+                byte[] packed;
+                using (var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format24bppRgb))
+                {
+                    using (var g = Graphics.FromImage(bmp))
+                    {
+                        g.Clear(Color.White);
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(src, 0, 0, w, h);
+                    }
+                    ImageCodecInfo jpeg = null;
+                    foreach (var c in ImageCodecInfo.GetImageEncoders())
+                        if (c.FormatID == System.Drawing.Imaging.ImageFormat.Jpeg.Guid) { jpeg = c; break; }
+                    using (var ms = new MemoryStream())
+                    using (var eps = new System.Drawing.Imaging.EncoderParameters(1))
+                    {
+                        eps.Param[0] = new System.Drawing.Imaging.EncoderParameter(
+                            System.Drawing.Imaging.Encoder.Quality, (long)quality);
+                        if (jpeg != null) bmp.Save(ms, jpeg, eps);
+                        else bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Jpeg);
+                        packed = ms.ToArray();
+                    }
+                }
+                newBytes = packed.Length;
+                if (packed.Length >= oldBytes && w == src.Width && h == src.Height) return false;
+                Snapshot();
+                el.ImageData = packed;
+                el.ImageExt = "jpg";
+                if (!string.IsNullOrEmpty(el.ImageName))
+                    el.ImageName = Path.GetFileNameWithoutExtension(el.ImageName) + ".jpg";
+                _dirty = true;
+                Invalidate(); RaiseState();
+                return true;
+            }
+            catch { return false; }
         }
 
         public bool FindNext(string text, bool matchCase)

@@ -8,7 +8,7 @@ using NovaOffice.Doc;
 namespace NovaOffice.UI
 {
     /// <summary>Word 段落样式：选择、应用、修改定义。</summary>
-    public class DocStyleForm : Form
+    public class DocStyleForm : NovaDialogForm
     {
         private readonly ListBox _list;
         private readonly TextBox _name;
@@ -28,41 +28,40 @@ namespace NovaOffice.UI
         public DocStyle UpdatedStyle { get; private set; }
 
         public DocStyleForm(List<DocStyle> styles, string currentName)
+            : base("段落样式", new Size(620, 420))
         {
             _styles = styles ?? new List<DocStyle>();
             Text = "段落样式";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(620, 420);
             BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
 
             _list = new ListBox { Location = new Point(16, 44), Size = new Size(200, 300), BorderStyle = BorderStyle.FixedSingle };
             foreach (var s in _styles) _list.Items.Add(s.Name);
             _list.SelectedIndexChanged += (s, e) => LoadSelected();
-            Controls.Add(new Label { Text = "内置样式", Location = new Point(16, 18), Size = new Size(180, 18), ForeColor = Theme.Muted });
-            Controls.Add(_list);
+            Body.Controls.Add(new Label { Text = "内置样式", Location = new Point(16, 18), Size = new Size(180, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(_list);
 
-            Controls.Add(new Label { Text = "名称", Location = new Point(238, 18), Size = new Size(50, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "名称", Location = new Point(238, 18), Size = new Size(50, 18), ForeColor = Theme.Muted });
             _name = new TextBox { Location = new Point(288, 14), Size = new Size(190, 24), BorderStyle = BorderStyle.FixedSingle };
-            Controls.Add(_name);
+            Body.Controls.Add(_name);
 
-            Controls.Add(new Label { Text = "字体", Location = new Point(238, 54), Size = new Size(50, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "字体", Location = new Point(238, 54), Size = new Size(50, 18), ForeColor = Theme.Muted });
             _font = new TextBox { Location = new Point(288, 50), Size = new Size(190, 24), BorderStyle = BorderStyle.FixedSingle };
-            Controls.Add(_font);
+            Body.Controls.Add(_font);
 
-            Controls.Add(new Label { Text = "字号", Location = new Point(238, 90), Size = new Size(50, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "字号", Location = new Point(238, 90), Size = new Size(50, 18), ForeColor = Theme.Muted });
             _size = new NumericUpDown { Location = new Point(288, 86), Size = new Size(90, 24), Minimum = 6, Maximum = 96, DecimalPlaces = 1, Increment = 0.5m };
-            Controls.Add(_size);
+            Body.Controls.Add(_size);
 
-            Controls.Add(new Label { Text = "段后", Location = new Point(238, 126), Size = new Size(50, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "段后", Location = new Point(238, 126), Size = new Size(50, 18), ForeColor = Theme.Muted });
             _after = new NumericUpDown { Location = new Point(288, 122), Size = new Size(90, 24), Minimum = 0, Maximum = 80, DecimalPlaces = 1, Increment = 1m };
-            Controls.Add(_after);
+            Body.Controls.Add(_after);
 
             _bold = new CheckBox { Text = "加粗", Location = new Point(238, 160), Size = new Size(78, 22) };
             _italic = new CheckBox { Text = "斜体", Location = new Point(322, 160), Size = new Size(78, 22) };
-            Controls.Add(_bold); Controls.Add(_italic);
+            Body.Controls.Add(_bold); Body.Controls.Add(_italic);
 
             _color = new Button { Text = "文字颜色", Location = new Point(406, 118), Size = new Size(90, 30) };
             _color.Click += (s, e) =>
@@ -70,9 +69,9 @@ namespace NovaOffice.UI
                 using (var d = new ColorDialog { Color = _styleColor, FullOpen = true })
                     if (d.ShowDialog(this) == DialogResult.OK) { _styleColor = d.Color; _color.BackColor = d.Color; }
             };
-            Controls.Add(_color);
+            Body.Controls.Add(_color);
 
-            Controls.Add(new Label
+            Body.Controls.Add(new Label
             {
                 Text = "「应用样式」把当前定义套用到选中段落；「保存定义」修改同名样式并同步所有使用该样式的段落。",
                 Location = new Point(238, 200),
@@ -85,7 +84,7 @@ namespace NovaOffice.UI
             var cancel = new Button { Text = "取消", Location = new Point(508, 366), Size = new Size(96, 32), DialogResult = DialogResult.Cancel };
             apply.Click += (s, e) => { Commit(); ApplyRequested = true; ApplyName = _name.Text.Trim(); DialogResult = DialogResult.OK; };
             save.Click += (s, e) => { Commit(); SaveDefinition = true; UpdatedStyle = BuildStyle(); DialogResult = DialogResult.OK; };
-            Controls.Add(apply); Controls.Add(save); Controls.Add(cancel);
+            Body.Controls.Add(apply); Body.Controls.Add(save); Body.Controls.Add(cancel);
             CancelButton = cancel;
 
             int idx = 0;

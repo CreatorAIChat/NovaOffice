@@ -1171,6 +1171,21 @@ namespace NovaOffice.Slide
             w.WriteStartElement("p", "blipFill", P);
             w.WriteStartElement("a", "blip", A);
             if (!string.IsNullOrEmpty(relId)) w.WriteAttributeString("r", "embed", R, relId);
+            if (e.Transparency > 0)
+            {
+                w.WriteStartElement("a", "alphaModFix", A);
+                w.WriteAttributeString("amt", ((100 - e.Transparency) * 1000).ToString());
+                w.WriteEndElement();
+            }
+            if (e.Grayscale) w.WriteStartElement("a", "grayscl", A);
+            if (e.Grayscale) w.WriteEndElement();
+            if (e.Brightness != 0 || e.Contrast != 0)
+            {
+                w.WriteStartElement("a", "lum", A);
+                w.WriteAttributeString("bright", (e.Brightness * 1000).ToString());
+                w.WriteAttributeString("contrast", (e.Contrast * 1000).ToString());
+                w.WriteEndElement();
+            }
             w.WriteEndElement();
             if (e.CropLeft > 0f || e.CropTop > 0f || e.CropRight > 0f || e.CropBottom > 0f)
             {
@@ -1195,9 +1210,37 @@ namespace NovaOffice.Slide
             w.WriteEndElement();
             w.WriteEndElement();
             w.WriteStartElement("a", "ln", A);
-            w.WriteStartElement("a", "noFill", A);
+            if (e.BorderWidth > 0)
+            {
+                w.WriteAttributeString("w", ((long)Math.Round(e.BorderWidth * 12700f)).ToString());
+                w.WriteStartElement("a", "solidFill", A);
+                w.WriteStartElement("a", "srgbClr", A);
+                w.WriteAttributeString("val", Theme.Hex(e.BorderColor));
+                w.WriteEndElement();
+                w.WriteEndElement();
+            }
+            else
+            {
+                w.WriteStartElement("a", "noFill", A);
+                w.WriteEndElement();
+            }
             w.WriteEndElement();
-            w.WriteEndElement();
+            if (e.Shadow)
+            {
+                w.WriteStartElement("a", "effectLst", A);
+                w.WriteStartElement("a", "outerShdw", A);
+                w.WriteAttributeString("blurRad", "63500");
+                w.WriteAttributeString("dist", "50800");
+                w.WriteAttributeString("dir", "2700000");
+                w.WriteStartElement("a", "srgbClr", A);
+                w.WriteAttributeString("val", "000000");
+                w.WriteStartElement("a", "alpha", A);
+                w.WriteAttributeString("val", "28000");
+                w.WriteEndElement();
+                w.WriteEndElement();
+                w.WriteEndElement();
+                w.WriteEndElement();
+            }
             w.WriteEndElement();
             w.WriteEndElement();
         }
@@ -1471,6 +1514,8 @@ namespace NovaOffice.Slide
         private static void WriteXfrm(XmlWriter w, ShEle e)
         {
             w.WriteStartElement("a", "xfrm", A);
+            if (e.FlipH) w.WriteAttributeString("flipH", "1");
+            if (e.FlipV) w.WriteAttributeString("flipV", "1");
             w.WriteStartElement("a", "off", A);
             w.WriteAttributeString("x", Emu(Math.Max(0, e.X)).ToString());
             w.WriteAttributeString("y", Emu(Math.Max(0, e.Y)).ToString());
@@ -2081,6 +2126,8 @@ namespace NovaOffice.Slide
                     shape.W = ParseEmu(((XmlElement)ext[0]).GetAttribute("cx"));
                     shape.H = ParseEmu(((XmlElement)ext[0]).GetAttribute("cy"));
                 }
+                shape.FlipH = ((XmlElement)xfrm[0]).GetAttribute("flipH") == "1";
+                shape.FlipV = ((XmlElement)xfrm[0]).GetAttribute("flipV") == "1";
             }
 
             var cnv = el.GetElementsByTagName("cNvPr", P);
@@ -2114,6 +2161,36 @@ namespace NovaOffice.Slide
                 shape.CropRight = CropFromXml(sr.GetAttribute("r"));
                 shape.CropBottom = CropFromXml(sr.GetAttribute("b"));
             }
+
+            var alpha = el.GetElementsByTagName("alphaModFix", A);
+            if (alpha.Count > 0)
+            {
+                int amt;
+                if (int.TryParse(((XmlElement)alpha[0]).GetAttribute("amt"), out amt))
+                    shape.Transparency = Math.Max(0, Math.Min(100, 100 - amt / 1000));
+            }
+            shape.Grayscale = el.GetElementsByTagName("grayscl", A).Count > 0;
+            var lum = el.GetElementsByTagName("lum", A);
+            if (lum.Count > 0)
+            {
+                int bright, contrast;
+                if (int.TryParse(((XmlElement)lum[0]).GetAttribute("bright"), out bright))
+                    shape.Brightness = Math.Max(-100, Math.Min(100, bright / 1000));
+                if (int.TryParse(((XmlElement)lum[0]).GetAttribute("contrast"), out contrast))
+                    shape.Contrast = Math.Max(-100, Math.Min(100, contrast / 1000));
+            }
+            var lns = el.GetElementsByTagName("ln", A);
+            if (lns.Count > 0)
+            {
+                var ln = (XmlElement)lns[0];
+                float emu;
+                if (float.TryParse(ln.GetAttribute("w"), NumberStyles.Any, CultureInfo.InvariantCulture, out emu))
+                    shape.BorderWidth = Math.Max(0, Math.Min(12, (int)Math.Round(emu / 12700f)));
+                var fills = ln.GetElementsByTagName("srgbClr", A);
+                if (fills.Count > 0)
+                    shape.BorderColor = Theme.FromHex(((XmlElement)fills[0]).GetAttribute("val"), Color.White);
+            }
+            shape.Shadow = el.GetElementsByTagName("outerShdw", A).Count > 0;
             page.Elements.Add(shape);
         }
 

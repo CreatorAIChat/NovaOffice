@@ -58,7 +58,7 @@ namespace NovaOffice.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Theme.Paper);
 
-            int leftW = UiScale.I(372);
+            int leftW = Math.Min(UiScale.I(372), 438);
             int w = Width, h = Height;
 
             // ---------- 左侧品牌区 ----------
@@ -87,8 +87,8 @@ namespace NovaOffice.UI
                 new Rectangle(UiScale.I(48), UiScale.I(288), leftW - UiScale.I(80), UiScale.I(22)),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
             Theme.UiText(g, Lang.S("文字 · 表格 · 演示 · 邮件 · 笔记 · 数据库 · 出版物"), UiScale.UiFont(9f), Color.FromArgb(255, 90, 98, 108),
-                new Rectangle(UiScale.I(48), UiScale.I(316), leftW - UiScale.I(80), UiScale.I(22)),
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                new Rectangle(UiScale.I(48), UiScale.I(316), leftW - UiScale.I(80), UiScale.I(40)),
+                TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak);
 
             Theme.UiText(g, Lang.S("GDI+ 全自绘 UI"), UiScale.NumFont(8f), Color.FromArgb(255, 0, 208, 156),
                 new Rectangle(UiScale.I(48), h - UiScale.I(86), leftW - UiScale.I(80), UiScale.I(20)),
@@ -119,6 +119,14 @@ namespace NovaOffice.UI
             int cardW = Math.Min(UiScale.I(220), (contentW - gap * 3) / 4);
             int cardH = UiScale.I(108);
             int cardY = UiScale.I(126);
+            int cardInset = UiScale.I(14);
+            bool narrowCard = cardW < 210;
+            int iconBox = narrowCard ? 32 : Math.Min(UiScale.I(36), 40);
+            int iconSize = narrowCard ? 24 : Math.Min(UiScale.I(20), 26);
+            int titleX = cardInset + iconBox + UiScale.I(8);
+            int textW = cardW - titleX - UiScale.I(10);
+            float titlePt = narrowCard ? 10.2f : 11f;
+            float descPt = narrowCard ? 7.4f : 8f;
             for (int i = 0; i < 7; i++)
             {
                 int row = i < 4 ? 0 : 1;
@@ -140,17 +148,17 @@ namespace NovaOffice.UI
                     Theme.DrawRound(g, rect, UiScale.I(10), Theme.Line, 1);
                 }
 
-                var iconBg = new Rectangle(cx + UiScale.I(14), cy + UiScale.I(14), UiScale.I(36), UiScale.I(36));
+                var iconBg = new Rectangle(cx + cardInset, cy + cardInset, iconBox, iconBox);
                 Theme.FillRound(g, iconBg, UiScale.I(8), _hoverCard == i ? Theme.AccentSoft : Color.FromArgb(246, 247, 249));
-                Icons.Draw(g, icons[i], new RectangleF(iconBg.X + UiScale.I(8), iconBg.Y + UiScale.I(8), UiScale.I(20), UiScale.I(20)),
+                Icons.Draw(g, icons[i], new RectangleF(iconBg.X + (iconBox - iconSize) / 2f, iconBg.Y + (iconBox - iconSize) / 2f, iconSize, iconSize),
                     _hoverCard == i ? Theme.AccentDark : Theme.Ink);
 
-                Theme.UiText(g, titles[i], UiScale.UiFont(11f, FontStyle.Bold), Theme.Text,
-                    new Rectangle(cx + UiScale.I(58), cy + UiScale.I(16), cardW - UiScale.I(68), UiScale.I(22)),
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
-                Theme.UiText(g, descs[i], UiScale.UiFont(8f), Theme.Muted,
-                    new Rectangle(cx + UiScale.I(58), cy + UiScale.I(37), cardW - UiScale.I(66), UiScale.I(18)),
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                Theme.UiText(g, titles[i], UiScale.UiFont(titlePt, FontStyle.Bold), Theme.Text,
+                    new Rectangle(cx + titleX, cy + UiScale.I(16), textW, UiScale.I(22)),
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                Theme.UiText(g, descs[i], UiScale.UiFont(descPt), Theme.Muted,
+                    new Rectangle(cx + titleX, cy + UiScale.I(37), textW, UiScale.I(36)),
+                    TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak);
                 Theme.UiText(g, descs[i].Length > 0 ? (i < 3 ? Lang.S("Office 格式") : Lang.S("NOVA 原生")) : "", UiScale.UiFont(7.5f), _hoverCard == i ? Theme.AccentDark : Theme.Muted,
                     new Rectangle(cx + UiScale.I(14), cy + cardH - UiScale.I(24), cardW - UiScale.I(32), UiScale.I(16)),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter);

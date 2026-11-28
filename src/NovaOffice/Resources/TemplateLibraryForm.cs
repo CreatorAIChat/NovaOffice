@@ -564,14 +564,17 @@ namespace NovaOffice.Resources
 
             if (it.PreviewUrls.Count > 1)
             {
-                int py = _detailCard.Bottom - UiScale.I(164);
-                Theme.UiText(g, Lang.S("页面预览"), UiScale.UiFont(7.5f, FontStyle.Bold), Theme.Muted,
-                    new Rectangle(x, py, tw, UiScale.I(18)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
-                int thumbW = (tw - UiScale.I(18)) / 4;
-                for (int i = 1; i < it.PreviewUrls.Count && i <= 4; i++)
+                int py = _openRect.Y - UiScale.I(82);
+                if (py >= sy + UiScale.I(52))
                 {
-                    var tr = new Rectangle(x + (i - 1) * (thumbW + UiScale.I(6)), py + UiScale.I(20), thumbW, UiScale.I(48));
-                    DrawImageOrPlaceholder(g, it.PreviewUrls[i], tr, it, true);
+                    Theme.UiText(g, Lang.S("页面预览"), UiScale.UiFont(7.5f, FontStyle.Bold), Theme.Muted,
+                        new Rectangle(x, py, tw, UiScale.I(18)), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                    int thumbW = (tw - UiScale.I(18)) / 4;
+                    for (int i = 1; i < it.PreviewUrls.Count && i <= 4; i++)
+                    {
+                        var tr = new Rectangle(x + (i - 1) * (thumbW + UiScale.I(6)), py + UiScale.I(20), thumbW, UiScale.I(48));
+                        DrawImageOrPlaceholder(g, it.PreviewUrls[i], tr, it, true);
+                    }
                 }
             }
 

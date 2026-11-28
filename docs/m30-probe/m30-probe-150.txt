@@ -1,0 +1,106 @@
+BEGIN m30-chart-150
+PASS m30-chart-150 all controls inside body  [690x390]
+PASS m30-chart-150 primary action visible
+PASS m30-chart-150 header scaled  [692x458]
+BEGIN m30-cell-comment-150
+PASS m30-cell-comment-150 all controls inside body  [660x405]
+PASS m30-cell-comment-150 primary action visible
+PASS m30-cell-comment-150 header scaled  [662x473]
+BEGIN m30-conditional-150
+PASS m30-conditional-150 all controls inside body  [780x408]
+PASS m30-conditional-150 primary action visible
+PASS m30-conditional-150 header scaled  [782x476]
+BEGIN m30-doc-section-150
+PASS m30-doc-section-150 all controls inside body  [720x495]
+PASS m30-doc-section-150 primary action visible
+PASS m30-doc-section-150 header scaled  [722x563]
+BEGIN m30-text-prompt-150
+PASS m30-text-prompt-150 all controls inside body  [600x198]
+PASS m30-text-prompt-150 primary action visible
+PASS m30-text-prompt-150 header scaled  [602x266]
+BEGIN m30-prompt-150
+PASS m30-prompt-150 all controls inside body  [645x213]
+PASS m30-prompt-150 primary action visible
+PASS m30-prompt-150 header scaled  [647x281]
+BEGIN m30-smartart-150
+PASS m30-smartart-150 all controls inside body  [750x570]
+PASS m30-smartart-150 primary action visible
+PASS m30-smartart-150 header scaled  [752x638]
+BEGIN m30-validation-150
+PASS m30-validation-150 all controls inside body  [750x555]
+PASS m30-validation-150 primary action visible
+PASS m30-validation-150 header scaled  [752x623]
+BEGIN m30-pivot-150
+PASS m30-pivot-150 all controls inside body  [750x525]
+PASS m30-pivot-150 primary action visible
+PASS m30-pivot-150 header scaled  [752x593]
+BEGIN m30-ppt-chart-150
+PASS m30-ppt-chart-150 all controls inside body  [840x690]
+PASS m30-ppt-chart-150 primary action visible
+PASS m30-ppt-chart-150 header scaled  [842x758]
+BEGIN m30-doc-style-150
+PASS m30-doc-style-150 all controls inside body  [930x630]
+PASS m30-doc-style-150 primary action visible
+PASS m30-doc-style-150 header scaled  [932x698]
+BEGIN m30-filter-150
+PASS m30-filter-150 all controls inside body  [660x630]
+PASS m30-filter-150 primary action visible
+PASS m30-filter-150 header scaled  [662x698]
+BEGIN m30-slide-master-150
+PASS m30-slide-master-150 all controls inside body  [780x540]
+PASS m30-slide-master-150 primary action visible
+PASS m30-slide-master-150 header scaled  [782x608]
+BEGIN m30-page-chrome-150
+PASS m30-page-chrome-150 all controls inside body  [810x465]
+PASS m30-page-chrome-150 primary action visible
+PASS m30-page-chrome-150 header scaled  [812x533]
+BEGIN m30-find-replace-150
+PASS m30-find-replace-150 all controls inside body  [702x345]
+PASS m30-find-replace-150 primary action visible
+PASS m30-find-replace-150 header scaled  [704x413]
+BEGIN m30-smtp-150
+PASS m30-smtp-150 all controls inside body  [660x525]
+PASS m30-smtp-150 primary action visible
+PASS m30-smtp-150 header scaled  [662x593]
+BEGIN m30-animation-150
+PASS m30-animation-150 all controls inside body  [1080x750]
+PASS m30-animation-150 primary action visible
+PASS m30-animation-150 header scaled  [1082x818]
+PASS m30-animation-150 min size scaled  [962x629]
+PASS m30-animation-150 layout holds at min size  [960x561]
+BEGIN m30-comments-150
+PASS m30-comments-150 all controls inside body  [870x573]
+PASS m30-comments-150 primary action visible
+PASS m30-comments-150 header scaled  [872x641]
+PASS m30-comments-150 min size scaled  [692x506]
+PASS m30-comments-150 layout holds at min size  [690x438]
+BEGIN m30-notes-150
+PASS m30-notes-150 all controls inside body  [840x528]
+PASS m30-notes-150 primary action visible
+PASS m30-notes-150 header scaled  [842x596]
+PASS m30-notes-150 min size scaled  [632x446]
+PASS m30-notes-150 layout holds at min size  [630x378]
+BEGIN m30-ppt-table-150
+PASS m30-ppt-table-150 all controls inside body  [930x660]
+PASS m30-ppt-table-150 primary action visible
+PASS m30-ppt-table-150 header scaled  [932x728]
+PASS m30-ppt-table-150 min size scaled  [722x608]
+PASS m30-ppt-table-150 layout holds at min size  [720x540]
+BEGIN m30-image-size-150
+PASS m30-image-size-150 all controls inside body  [630x369]
+PASS m30-image-size-150 primary action visible
+PASS m30-image-size-150 header scaled  [632x437]
+BEGIN m30-image-crop-150
+PASS m30-image-crop-150 all controls inside body  [630x321]
+PASS m30-image-crop-150 primary action visible
+PASS m30-image-crop-150 header scaled  [632x389]
+BEGIN m30-effects-150
+PASS m30-effects-150 all controls inside body  [1050x681]
+PASS m30-effects-150 primary action visible
+PASS m30-effects-150 header scaled  [1052x749]
+BEGIN m30-msg-150
+PASS m30-msg-150 all controls inside body  [702x256]
+PASS m30-msg-150 primary action visible
+PASS m30-msg-150 header scaled  [704x324]
+ALL PASS
+

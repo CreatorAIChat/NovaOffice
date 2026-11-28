@@ -1,0 +1,18 @@
+SETUP_MACHINE=x86
+SETUP_IS64=False
+OS_IS64=True
+AUTO_ARCH=x64
+DEFAULT_DIR=C:\Program Files\NOVA Office
+X86_EXE=C:\Users\Administrator\AppData\Local\Temp\NovaOfficeVerify-x86-af1556b9de214ea094dd00b700427962\NovaOffice.exe
+X86_SIZE=834048
+X86_MACHINE=x86
+X86_VERSION=1.19.2.0
+X86_TEMPLATES=3
+X86_LICENSE=True
+X64_EXE=C:\Users\Administrator\AppData\Local\Temp\NovaOfficeVerify-x64-be4c9d723c6e47f784166afe93f0cc66\NovaOffice.exe
+X64_SIZE=833536
+X64_MACHINE=x64
+X64_VERSION=1.19.2.0
+X64_TEMPLATES=3
+X64_LICENSE=True
+

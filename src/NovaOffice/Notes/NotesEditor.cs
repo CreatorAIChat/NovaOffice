@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using MessageBox = NovaOffice.UI.NovaMessageBox;
 using NovaOffice.Core;
 using NovaOffice.UI;
 
@@ -386,4 +387,6 @@ namespace NovaOffice.Notes
         }
     }
 }
+
+
 

@@ -8,7 +8,7 @@ using NovaOffice.Sheet;
 namespace NovaOffice.UI
 {
     /// <summary>自动筛选：选择要保留的唯一值。</summary>
-    public class FilterForm : Form
+    public class FilterForm : NovaDialogForm
     {
         private readonly CheckedListBox _list;
         private readonly ComboBox _column;
@@ -31,47 +31,46 @@ namespace NovaOffice.UI
         }
 
         private FilterForm(SheetModel sheet, int r1, int c1, int r2, int c2, int activeCol)
+            : base("自动筛选", new Size(440, 420))
         {
             _sheet = sheet;
             Text = "自动筛选";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(440, 420);
             BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
 
-            Controls.Add(new Label
+            Body.Controls.Add(new Label
             {
                 Text = "区域 " + SheetUtil.ColumnName(c1) + (r1 + 1) + ":" + SheetUtil.ColumnName(c2) + (r2 + 1),
                 Location = new Point(18, 14), Size = new Size(280, 18), ForeColor = Theme.Muted
             });
-            Controls.Add(new Label { Text = "筛选列", Location = new Point(18, 46), Size = new Size(64, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "筛选列", Location = new Point(18, 46), Size = new Size(64, 18), ForeColor = Theme.Muted });
             _column = new ComboBox { Location = new Point(86, 42), Size = new Size(160, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             for (int c = c1; c <= c2; c++) _column.Items.Add(SheetUtil.ColumnName(c));
             _column.SelectedIndex = Math.Max(0, Math.Min(c2 - c1, activeCol - c1));
             _column.SelectedIndexChanged += delegate { FillValues(); };
-            Controls.Add(_column);
+            Body.Controls.Add(_column);
 
             _list = new CheckedListBox
             {
                 Location = new Point(18, 84), Size = new Size(404, 268),
                 CheckOnClick = true, BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false
             };
-            Controls.Add(_list);
+            Body.Controls.Add(_list);
 
             var all = new Button { Text = "全选", Location = new Point(18, 366), Size = new Size(88, 30) };
             all.Click += delegate { for (int i = 0; i < _list.Items.Count; i++) _list.SetItemChecked(i, true); };
-            Controls.Add(all);
+            Body.Controls.Add(all);
 
             var none = new Button { Text = "全不选", Location = new Point(112, 366), Size = new Size(88, 30) };
             none.Click += delegate { for (int i = 0; i < _list.Items.Count; i++) _list.SetItemChecked(i, false); };
-            Controls.Add(none);
+            Body.Controls.Add(none);
 
             var ok = new Button { Text = "确定", Location = new Point(248, 366), Size = new Size(84, 30), DialogResult = DialogResult.OK };
-            Controls.Add(ok);
+            Body.Controls.Add(ok);
             var cancel = new Button { Text = "取消", Location = new Point(338, 366), Size = new Size(84, 30), DialogResult = DialogResult.Cancel };
-            Controls.Add(cancel);
+            Body.Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
 
             FillValues();

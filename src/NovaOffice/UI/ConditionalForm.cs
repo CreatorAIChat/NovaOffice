@@ -7,7 +7,7 @@ using NovaOffice.Sheet;
 namespace NovaOffice.UI
 {
     /// <summary>条件格式规则编辑：大于/小于/区间/等于/包含文本/重复值/色阶/数据条。</summary>
-    public class ConditionalForm : Form
+    public class ConditionalForm : NovaDialogForm
     {
         private readonly ComboBox _kind;
         private readonly TextBox _v1;
@@ -17,108 +17,88 @@ namespace NovaOffice.UI
         private readonly Label _hint;
 
         private ConditionalForm(SheetConditional existing, string range)
+            : base("条件格式", new Size(520, 272))
         {
             Text = "条件格式";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ShowInTaskbar = false;
-            ClientSize = new Size(520, 318);
-            BackColor = Color.FromArgb(248, 250, 252);
+            BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var head = new Panel { Dock = DockStyle.Top, Height = 46, BackColor = Theme.Ink };
-            Controls.Add(head);
-            head.Controls.Add(new Label
-            {
-                Text = "NOVA  ·  条件格式",
-                ForeColor = Color.White,
-                BackColor = Color.Transparent,
-                Font = UiScale.UiFont(10.5f, FontStyle.Bold),
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(16, 0, 0, 0)
-            });
-
-            Controls.Add(new Label
+            Body.Controls.Add(new Label
             {
                 Text = "应用到选区：" + range,
                 ForeColor = Theme.Muted,
-                Location = new Point(20, 58),
+                Location = new Point(20, 12),
                 Size = new Size(480, 20),
                 Font = UiScale.UiFont(8.5f)
             });
 
-            Controls.Add(LabelAt("规则类型", 20, 84));
+            Body.Controls.Add(LabelAt("规则类型", 20, 38));
             _kind = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(20, 106),
+                Location = new Point(20, 60),
                 Size = new Size(220, 26)
             };
             _kind.Items.AddRange(new object[] { "大于", "小于", "区间（包含两端）", "等于", "包含文本", "重复值", "色阶", "数据条" });
             _kind.SelectedIndex = existing == null ? 0 : KindIndex(existing.Kind);
-            Controls.Add(_kind);
+            Body.Controls.Add(_kind);
 
-            Controls.Add(LabelAt("数值 1", 260, 84));
-            _v1 = BoxAt(existing == null ? "" : existing.Value1.ToString("0.##"), 260, 106, 90);
-            Controls.Add(_v1);
-            Controls.Add(LabelAt("数值 2（区间用）", 360, 84));
-            _v2 = BoxAt(existing == null ? "" : existing.Value2.ToString("0.##"), 360, 106, 90);
-            Controls.Add(_v2);
+            Body.Controls.Add(LabelAt("数值 1", 260, 38));
+            _v1 = BoxAt(existing == null ? "" : existing.Value1.ToString("0.##"), 260, 60, 90);
+            Body.Controls.Add(_v1);
+            Body.Controls.Add(LabelAt("数值 2（区间用）", 360, 38));
+            _v2 = BoxAt(existing == null ? "" : existing.Value2.ToString("0.##"), 360, 60, 90);
+            Body.Controls.Add(_v2);
 
-            Controls.Add(LabelAt("包含文本", 20, 140));
-            _text = BoxAt(existing == null ? "" : existing.Text, 20, 162, 220);
-            Controls.Add(_text);
+            Body.Controls.Add(LabelAt("包含文本", 20, 94));
+            _text = BoxAt(existing == null ? "" : existing.Text, 20, 116, 220);
+            Body.Controls.Add(_text);
 
-            Controls.Add(LabelAt("填充颜色", 260, 140));
+            Body.Controls.Add(LabelAt("填充颜色", 260, 94));
             _color = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(260, 162),
+                Location = new Point(260, 116),
                 Size = new Size(190, 26)
             };
             _color.Items.AddRange(new object[] { "浅红", "浅黄", "浅绿", "浅蓝", "浅紫", "橙色" });
             _color.SelectedIndex = 0;
-            Controls.Add(_color);
+            Body.Controls.Add(_color);
 
             _hint = new Label
             {
                 Text = "色阶会根据数值自动红-黄-绿渐变；数据条按数值比例绘制。",
                 ForeColor = Theme.Muted,
-                Location = new Point(22, 198),
+                Location = new Point(22, 152),
                 Size = new Size(476, 34),
                 Font = UiScale.UiFont(8.3f)
             };
-            Controls.Add(_hint);
+            Body.Controls.Add(_hint);
 
             var ok = new Button
             {
                 Text = Lang.S("确定"),
                 DialogResult = DialogResult.OK,
-                Location = new Point(336, 274),
-                Size = new Size(76, 30),
-                FlatStyle = FlatStyle.System
+                Location = new Point(336, 228),
+                Size = new Size(76, 30)
             };
             var cancel = new Button
             {
                 Text = Lang.S("取消"),
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(420, 274),
-                Size = new Size(76, 30),
-                FlatStyle = FlatStyle.System
+                Location = new Point(420, 228),
+                Size = new Size(76, 30)
             };
-            Controls.Add(ok);
-            Controls.Add(cancel);
+            Body.Controls.Add(ok);
+            Body.Controls.Add(cancel);
             AcceptButton = ok;
             CancelButton = cancel;
         }
 
-        private static Label LabelAt(string text, int x, int y)
+        private Label LabelAt(string text, int x, int y)
         {
-            return new Label { Text = text, ForeColor = Theme.Text, Location = new Point(x, y), Size = new Size(220, 20) };
+            int w = Body == null ? 220 : Math.Min(220, Math.Max(80, Body.Width - x - 12));
+            return new Label { Text = text, ForeColor = Theme.Text, Location = new Point(x, y), Size = new Size(w, 20) };
         }
 
         private static TextBox BoxAt(string text, int x, int y, int w)

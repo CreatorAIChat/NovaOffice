@@ -14,7 +14,7 @@ namespace NovaOfficeSetup
     internal static class SetupInfo
     {
         public const string Product = "NOVA OFFICE";
-        public const string Version = "1.12.0";
+        public const string Version = "1.19.2";
         public const string Publisher = "NOVA OFFICE contributors";
         public const string License = "MIT";
         public const string SetupTitle = "NOVA OFFICE 安装程序";
@@ -550,6 +550,11 @@ namespace NovaOfficeSetup
         }
     }
 }
+
+
+
+
+
 
 
 

@@ -6,7 +6,7 @@ using NovaOffice.Core;
 namespace NovaOffice.UI
 {
     /// <summary>通用查找/替换窗口。查找、替换、全部替换都直接调用当前编辑器的真实实现。</summary>
-    public class FindReplaceForm : Form
+    public class FindReplaceForm : NovaDialogForm
     {
         private readonly TextBox _find;
         private readonly TextBox _replace;
@@ -18,75 +18,57 @@ namespace NovaOffice.UI
         public Func<string, string, bool, int> ReplaceAllHandler;
 
         public FindReplaceForm(bool withReplace)
+            : base(Lang.S(withReplace ? "查找与替换" : "查找"), new Size(468, withReplace ? 230 : 170))
         {
             Text = Lang.S(withReplace ? "查找与替换" : "查找");
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ShowInTaskbar = false;
-            ClientSize = new Size(468, withReplace ? 276 : 216);
-            BackColor = Color.FromArgb(248, 250, 252);
+            BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
             KeyPreview = true;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 46, BackColor = Theme.Ink };
-            Controls.Add(header);
-            header.Controls.Add(new Label
-            {
-                Text = "NOVA  ·  " + Lang.S(withReplace ? "查找与替换" : "查找"),
-                ForeColor = Color.White,
-                BackColor = Color.Transparent,
-                Font = UiScale.UiFont(10.5f, FontStyle.Bold),
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(16, 0, 0, 0)
-            });
-
-            Controls.Add(MakeLabel(Lang.S("查找内容"), 62));
-            _find = MakeBox(88);
-            Controls.Add(_find);
+            Body.Controls.Add(MakeLabel(Lang.S("查找内容"), 16));
+            _find = MakeBox(42);
+            Body.Controls.Add(_find);
 
             int replaceY = 0;
             if (withReplace)
             {
-                Controls.Add(MakeLabel(Lang.S("替换为"), 126));
-                _replace = MakeBox(152);
-                Controls.Add(_replace);
+                Body.Controls.Add(MakeLabel(Lang.S("替换为"), 80));
+                _replace = MakeBox(106);
+                Body.Controls.Add(_replace);
                 replaceY = 64;
             }
 
             _case = new CheckBox
             {
                 Text = Lang.S("区分大小写"),
-                Location = new Point(22, 126 + replaceY),
+                Location = new Point(22, 80 + replaceY),
                 Size = new Size(150, 24),
                 ForeColor = Theme.Text,
                 BackColor = Color.Transparent
             };
-            Controls.Add(_case);
+            Body.Controls.Add(_case);
 
-            int by = withReplace ? 234 : 176;
-            int statusY = withReplace ? 210 : 152;
+            int by = withReplace ? 188 : 130;
+            int statusY = withReplace ? 164 : 106;
             var findBtn = MakeButton(Lang.S("查找下一个"), 22, by, 108, true);
             findBtn.Click += delegate { DoFind(); };
-            Controls.Add(findBtn);
+            Body.Controls.Add(findBtn);
 
             if (withReplace)
             {
                 var replaceBtn = MakeButton(Lang.S("替换"), 138, by, 86, false);
                 replaceBtn.Click += delegate { DoReplaceOne(); };
-                Controls.Add(replaceBtn);
+                Body.Controls.Add(replaceBtn);
 
                 var allBtn = MakeButton(Lang.S("全部替换"), 232, by, 100, false);
                 allBtn.Click += delegate { DoReplaceAll(); };
-                Controls.Add(allBtn);
+                Body.Controls.Add(allBtn);
             }
 
             var close = MakeButton(Lang.S("关闭"), 382, by, 64, false);
             close.DialogResult = DialogResult.Cancel;
-            Controls.Add(close);
+            Body.Controls.Add(close);
             CancelButton = close;
 
             _status = new Label
@@ -97,7 +79,7 @@ namespace NovaOffice.UI
                 Size = new Size(420, 18),
                 Font = UiScale.UiFont(8.5f)
             };
-            Controls.Add(_status);
+            Body.Controls.Add(_status);
 
             Shown += delegate { _find.Focus(); _find.SelectAll(); };
         }

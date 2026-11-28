@@ -370,6 +370,12 @@ namespace NovaOffice.Core
             Add(en, "复制当前页", "Duplicate current slide");
 
             // ---- 主窗体 / 对话框 ----
+            Add(en, "确定", "OK");
+            Add(en, "是", "Yes");
+            Add(en, "否", "No");
+            Add(en, "重试", "Retry");
+            Add(en, "忽略", "Ignore");
+            Add(en, "中止", "Abort");
             Add(en, "未命名文档", "Untitled document");
             Add(en, "未命名表格", "Untitled spreadsheet");
             Add(en, "未命名演示", "Untitled presentation");

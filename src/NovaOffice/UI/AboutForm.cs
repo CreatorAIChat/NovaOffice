@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Windows.Forms;
+using MessageBox = NovaOffice.UI.NovaMessageBox;
 using NovaOffice.Core;
 
 namespace NovaOffice.UI
@@ -510,3 +511,5 @@ namespace NovaOffice.UI
         }
     }
 }
+
+

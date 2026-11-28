@@ -8,29 +8,28 @@ using NovaOffice.Slide;
 namespace NovaOffice.UI
 {
     /// <summary>对象动画时间轴：对象 / 效果 / 延迟 / 时长，按行排序依次播放。</summary>
-    public class AnimationForm : Form
+    public class AnimationForm : NovaDialogForm
     {
         private readonly DataGridView _grid;
         private readonly SlidePage _page;
 
         private AnimationForm(SlidePage page)
+            : base("动画时间轴", new Size(720, 500), true, new Size(640, 374))
         {
             _page = page;
             Text = "动画时间轴";
-            FormBorderStyle = FormBorderStyle.Sizable;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(720, 500);
-            MinimumSize = new Size(640, 420);
             BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
 
             var hint = new Label
             {
                 Text = "按延迟时间依次播放；同一页内先播延迟小的动画。可在放映时按 → 逐个触发。",
-                Location = new Point(16, 12), Size = new Size(680, 20), ForeColor = Theme.Muted
+                Location = new Point(16, 12), Size = new Size(688, 20), ForeColor = Theme.Muted,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
-            Controls.Add(hint);
+            Body.Controls.Add(hint);
 
             _grid = new DataGridView
             {
@@ -53,7 +52,7 @@ namespace NovaOffice.UI
             for (int i = 0; i < page.Elements.Count; i++) objCol.Items.Add(ElementLabel(page.Elements[i], i));
             var effCol = (DataGridViewComboBoxColumn)_grid.Columns["effect"];
             effCol.Items.AddRange(new object[] { "淡入", "左侧飞入", "底部飞入", "缩放进入", "无" });
-            Controls.Add(_grid);
+            Body.Controls.Add(_grid);
 
             var add = new Button { Text = "添加动画", Location = new Point(16, 440), Size = new Size(96, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
             var del = new Button { Text = "删除", Location = new Point(118, 440), Size = new Size(78, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
@@ -61,7 +60,7 @@ namespace NovaOffice.UI
             var down = new Button { Text = "下移", Location = new Point(278, 440), Size = new Size(70, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
             var ok = new Button { Text = "保存时间轴", Location = new Point(512, 440), Size = new Size(100, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, DialogResult = DialogResult.OK };
             var cancel = new Button { Text = "取消", Location = new Point(618, 440), Size = new Size(86, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, DialogResult = DialogResult.Cancel };
-            Controls.Add(add); Controls.Add(del); Controls.Add(up); Controls.Add(down); Controls.Add(ok); Controls.Add(cancel);
+            Body.Controls.Add(add); Body.Controls.Add(del); Body.Controls.Add(up); Body.Controls.Add(down); Body.Controls.Add(ok); Body.Controls.Add(cancel);
 
             add.Click += (s, e) => AddRow(page.Elements.Count > 0 ? 0 : -1, AnimEffect.Fade, NextDelay(), 600);
             del.Click += (s, e) => { if (_grid.CurrentRow != null) _grid.Rows.Remove(_grid.CurrentRow); };

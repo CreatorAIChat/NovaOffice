@@ -8,7 +8,7 @@ using NovaOffice.Slide;
 namespace NovaOffice.UI
 {
     /// <summary>PPT 表格：行列数量与单元格文本。</summary>
-    public class PptTableForm : Form
+    public class PptTableForm : NovaDialogForm
     {
         private readonly NumericUpDown _rows;
         private readonly NumericUpDown _cols;
@@ -33,33 +33,30 @@ namespace NovaOffice.UI
         }
 
         private PptTableForm(int rows, int cols, string[] cells)
+            : base("PPT 表格", new Size(620, 440), true, new Size(480, 360))
         {
             Text = "PPT 表格";
-            FormBorderStyle = FormBorderStyle.SizableToolWindow;
-            MaximizeBox = false; MinimizeBox = false;
-            StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(620, 440);
-            MinimumSize = new Size(480, 360);
             BackColor = Color.White;
             Font = UiScale.UiFont(9.5f);
 
-            Controls.Add(new Label { Text = "行", Location = new Point(18, 16), Size = new Size(18, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(new Label { Text = "行", Location = new Point(18, 16), Size = new Size(18, 18), ForeColor = Theme.Muted });
             _rows = new NumericUpDown { Location = new Point(40, 12), Size = new Size(62, 24), Minimum = 1, Maximum = 20, Value = Math.Max(1, rows) };
-            Controls.Add(_rows);
-            Controls.Add(new Label { Text = "列", Location = new Point(116, 16), Size = new Size(18, 18), ForeColor = Theme.Muted });
+            Body.Controls.Add(_rows);
+            Body.Controls.Add(new Label { Text = "列", Location = new Point(116, 16), Size = new Size(18, 18), ForeColor = Theme.Muted });
             _cols = new NumericUpDown { Location = new Point(138, 12), Size = new Size(62, 24), Minimum = 1, Maximum = 12, Value = Math.Max(1, cols) };
-            Controls.Add(_cols);
+            Body.Controls.Add(_cols);
 
-            Controls.Add(new Label
+            Body.Controls.Add(new Label
             {
                 Text = "首行为表头。单元格文本可直接双击编辑。",
-                Location = new Point(220, 16), Size = new Size(360, 18), ForeColor = Theme.Muted
+                Location = new Point(220, 16), Size = new Size(Body.Width - 238, 18),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Theme.Muted
             });
 
             _grid = new DataGridView
             {
                 Location = new Point(18, 48),
-                Size = new Size(ClientSize.Width - 36, 330),
+                Size = new Size(Body.Width - 36, Body.Height - 110),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
@@ -70,15 +67,15 @@ namespace NovaOffice.UI
                 GridColor = Color.FromArgb(225, 229, 235),
                 BorderStyle = BorderStyle.FixedSingle
             };
-            Controls.Add(_grid);
+            Body.Controls.Add(_grid);
             _rows.ValueChanged += delegate { ResizeGrid(rows, cols, cells, true); };
             _cols.ValueChanged += delegate { ResizeGrid(rows, cols, cells, false); };
             ResizeGrid(rows, cols, cells, false);
 
-            var ok = new Button { Text = "确定", Location = new Point(ClientSize.Width - 196, ClientSize.Height - 46), Size = new Size(84, 30), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, DialogResult = DialogResult.OK };
-            Controls.Add(ok);
-            var cancel = new Button { Text = "取消", Location = new Point(ClientSize.Width - 104, ClientSize.Height - 46), Size = new Size(84, 30), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, DialogResult = DialogResult.Cancel };
-            Controls.Add(cancel);
+            var ok = new Button { Text = "确定", Location = new Point(Body.Width - 196, Body.Height - 46), Size = new Size(84, 30), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, DialogResult = DialogResult.OK };
+            Body.Controls.Add(ok);
+            var cancel = new Button { Text = "取消", Location = new Point(Body.Width - 104, Body.Height - 46), Size = new Size(84, 30), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, DialogResult = DialogResult.Cancel };
+            Body.Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
         }
 

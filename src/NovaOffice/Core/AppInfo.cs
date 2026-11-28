@@ -7,8 +7,8 @@ namespace NovaOffice.Core
     public static class AppInfo
     {
         public const string Product = "NOVA OFFICE";
-        public const string Version = "1.12.0";
-        public const string VersionFull = "1.12.0.0";
+        public const string Version = "1.19.2";
+        public const string VersionFull = "1.19.2.0";
         public const string Tagline = "C# / .NET Framework 4.8 / GDI+ desktop office suite";
         public const string License = "MIT";
         public const string Copyright = "Copyright (c) 2026 NOVA OFFICE contributors";
@@ -91,5 +91,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.";
     }
 }
+
+
+
+
+
+
 
 
